@@ -5,11 +5,13 @@ namespace Doordeck.Headless.Sdk.Wrapper;
 
 public interface ISecureStorage
 {
-    public void AddCloudAuthToken(string token);
+    /// <summary>Stores the cloud auth token. A null token removes the stored one, e.g. on logout.</summary>
+    public void AddCloudAuthToken(string? token);
 
     public string? GetCloudAuthToken();
 
-    public void AddCloudRefreshToken(string token);
+    /// <summary>Stores the cloud refresh token. A null token removes the stored one, e.g. on logout.</summary>
+    public void AddCloudRefreshToken(string? token);
 
     public string? GetCloudRefreshToken();
 

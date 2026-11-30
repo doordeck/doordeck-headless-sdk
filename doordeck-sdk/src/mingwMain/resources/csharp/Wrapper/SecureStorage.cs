@@ -68,24 +68,16 @@ internal static class SecureStorage
         public delegate void ClearDelegate();
     }
 
-    public static void AddCloudAuthToken(IntPtr c)
-    {
-        if (GetStringFromPtr(c) is {} result)
-        {
-            Implementation?.AddCloudAuthToken(result);
-        }
-    }
-    
+    // The SDK clears these two tokens by storing a null value (logout, account deletion), so the
+    // null has to reach the implementation rather than being dropped here.
+    public static void AddCloudAuthToken(IntPtr c) =>
+        Implementation?.AddCloudAuthToken(GetStringFromPtr(c));
+
     public static IntPtr GetCloudAuthToken() =>
         GetPtrFromString(Implementation?.GetCloudAuthToken());
-    
-    public static void AddCloudRefreshToken(IntPtr c)
-    {
-        if (GetStringFromPtr(c) is {} result)
-        {
-            Implementation?.AddCloudRefreshToken(result);
-        }
-    }
+
+    public static void AddCloudRefreshToken(IntPtr c) =>
+        Implementation?.AddCloudRefreshToken(GetStringFromPtr(c));
     
     public static IntPtr GetCloudRefreshToken() =>
         GetPtrFromString(Implementation?.GetCloudRefreshToken());
