@@ -598,7 +598,7 @@ class LockOperationsApiTest : CallbackTest() {
 
         // When
         val pinnedLocks = callbackApiCall<ResultData<List<BasicLockResponse>>> {
-            LockOperationsApi.getPinnedLocks(TestCallback)
+            LockOperationsApi.getPinnedLocks(callback = TestCallback)
         }.unwrap()
 
         // Then
@@ -617,7 +617,7 @@ class LockOperationsApiTest : CallbackTest() {
 
         // When
         val shareableLocks = callbackApiCall<ResultData<List<BasicShareableLockResponse>>> {
-            LockOperationsApi.getShareableLocks(TestCallback)
+            LockOperationsApi.getShareableLocks(callback = TestCallback)
         }.unwrap()
 
         // Then
@@ -683,7 +683,8 @@ class LockOperationsApiTest : CallbackTest() {
                 publicKey = PLATFORM_TEST_MAIN_USER_PUBLIC_KEY,
                 privateKey = PLATFORM_TEST_MAIN_USER_PRIVATE_KEY,
                 isKeyPairVerified = true
-            ).toJson()
+            ).toJson(),
+            callback = TestCallback
         )
 
         // When
@@ -909,7 +910,8 @@ class LockOperationsApiTest : CallbackTest() {
                 publicKey = PLATFORM_TEST_MAIN_USER_PUBLIC_KEY,
                 privateKey = PLATFORM_TEST_MAIN_USER_PRIVATE_KEY,
                 isKeyPairVerified = true
-            ).toJson()
+            ).toJson(),
+            callback = TestCallback
         )
         val shareLock = ShareLockData(
             targetUserId = PLATFORM_TEST_SUPPLEMENTARY_USER_ID,
@@ -984,7 +986,8 @@ class LockOperationsApiTest : CallbackTest() {
                 publicKey = PLATFORM_TEST_MAIN_USER_PUBLIC_KEY,
                 privateKey = PLATFORM_TEST_MAIN_USER_PRIVATE_KEY,
                 isKeyPairVerified = true
-            ).toJson()
+            ).toJson(),
+            callback = TestCallback
         )
         val batchShareLock = listOf(
             ShareLockData(
@@ -1140,7 +1143,8 @@ class LockOperationsApiTest : CallbackTest() {
                 publicKey = PLATFORM_TEST_MAIN_USER_PUBLIC_KEY,
                 privateKey = PLATFORM_TEST_MAIN_USER_PRIVATE_KEY,
                 isKeyPairVerified = true
-            ).toJson()
+            ).toJson(),
+            callback = TestCallback
         )
 
         // When
@@ -1284,7 +1288,8 @@ class LockOperationsApiTest : CallbackTest() {
                 publicKey = PLATFORM_TEST_MAIN_USER_PUBLIC_KEY,
                 privateKey = PLATFORM_TEST_MAIN_USER_PRIVATE_KEY,
                 isKeyPairVerified = true
-            ).toJson()
+            ).toJson(),
+            callback = TestCallback
         )
 
         // When
