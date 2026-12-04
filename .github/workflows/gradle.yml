@@ -363,6 +363,9 @@ jobs:
     name: Nuget publish
     needs: [pre-release,windows-binary-release]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Checkout
@@ -402,11 +405,17 @@ jobs:
             -c Release \
             -o doordeck-sdk/build/bin/mingwX64/csharp/package
 
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Publish
         run: |
           dotnet nuget push doordeck-sdk/build/bin/mingwX64/csharp/package/Doordeck.Headless.Sdk.${{ needs.pre-release.outputs.tag }}.nupkg \
             --source https://api.nuget.org/v3/index.json \
-            --api-key ${{ secrets.NUGET_TOKEN }}
+            --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
 
   pypi:
     name: PyPi publish
