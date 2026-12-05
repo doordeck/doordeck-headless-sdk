@@ -4,13 +4,6 @@ import com.doordeck.multiplatform.sdk.randomByteArray
 import com.doordeck.multiplatform.sdk.randomEmail
 import com.doordeck.multiplatform.sdk.randomString
 import com.doordeck.multiplatform.sdk.randomUuidString
-import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.CPointer
-import kotlinx.cinterop.allocArray
-import kotlinx.cinterop.cstr
-import kotlinx.cinterop.nativeHeap
-import kotlinx.cinterop.staticCFunction
-import kotlinx.cinterop.toKString
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -19,101 +12,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private val backingStore = mutableMapOf<String, String>()
-
-private val setCloudAuthTokenCb = staticCFunction<CPointer<ByteVar>?, Unit> { ptr ->
-    ptr?.let { backingStore["cloudAuthToken"] = it.toKString() }
-        ?: backingStore.remove("cloudAuthToken")
-}
-private val setCloudRefreshTokenCb = staticCFunction<CPointer<ByteVar>?, Unit> { ptr ->
-    ptr?.let { backingStore["cloudRefreshToken"] = it.toKString() }
-        ?: backingStore.remove("cloudRefreshToken")
-}
-private val setFusionAuthTokenCb = staticCFunction<CPointer<ByteVar>, Unit> { ptr ->
-    backingStore["fusionAuthToken"] = ptr.toKString()
-}
-private val setPublicKeyCb = staticCFunction<CPointer<ByteVar>, Unit> { ptr ->
-    backingStore["publicKey"] = ptr.toKString()
-}
-private val setPrivateKeyCb = staticCFunction<CPointer<ByteVar>, Unit> { ptr ->
-    backingStore["privateKey"] = ptr.toKString()
-}
-private val setKeyPairVerifiedCb = staticCFunction<CPointer<ByteVar>?, Unit> { ptr ->
-    if (ptr != null) {
-        backingStore["keyPairVerified"] = ptr.toKString()
-    } else {
-        backingStore.remove("keyPairVerified")
-    }
-}
-private val setUserIdCb = staticCFunction<CPointer<ByteVar>, Unit> { ptr ->
-    backingStore["userId"] = ptr.toKString()
-}
-private val setUserEmailCb = staticCFunction<CPointer<ByteVar>, Unit> { ptr ->
-    backingStore["userEmail"] = ptr.toKString()
-}
-private val setCertificateChainCb = staticCFunction<CPointer<ByteVar>, Unit> { ptr ->
-    backingStore["certificateChain"] = ptr.toKString()
-}
-
-private val getCloudAuthTokenCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["cloudAuthToken"]?.cstr?.place(nativeHeap.allocArray(backingStore["cloudAuthToken"]!!.length + 1))
-}
-private val getCloudRefreshTokenCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["cloudRefreshToken"]?.cstr?.place(nativeHeap.allocArray(backingStore["cloudRefreshToken"]!!.length + 1))
-}
-private val getFusionAuthTokenCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["fusionAuthToken"]?.cstr?.place(nativeHeap.allocArray(backingStore["fusionAuthToken"]!!.length + 1))
-}
-private val getPublicKeyCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["publicKey"]?.cstr?.place(nativeHeap.allocArray(backingStore["publicKey"]!!.length + 1))
-}
-private val getPrivateKeyCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["privateKey"]?.cstr?.place(nativeHeap.allocArray(backingStore["privateKey"]!!.length + 1))
-}
-private val getKeyPairVerifiedCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["keyPairVerified"]?.cstr?.place(nativeHeap.allocArray(backingStore["keyPairVerified"]!!.length + 1))
-}
-private val getUserIdCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["userId"]?.cstr?.place(nativeHeap.allocArray(backingStore["userId"]!!.length + 1))
-}
-private val getUserEmailCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["userEmail"]?.cstr?.place(nativeHeap.allocArray(backingStore["userEmail"]!!.length + 1))
-}
-private val getCertificateChainCb = staticCFunction<CPointer<ByteVar>?> {
-    backingStore["certificateChain"]?.cstr?.place(nativeHeap.allocArray(backingStore["certificateChain"]!!.length + 1))
-}
-
-private val clearCb = staticCFunction<Unit> {
-    backingStore.clear()
-}
-
 class MingwSecureStorageTest {
 
     private lateinit var storage: MingwSecureStorage
 
     @BeforeTest
     fun setUp() {
-        backingStore.clear()
+        hostStorageEntries.clear()
         storage = MingwSecureStorage(
-            addCloudAuthTokenCp = setCloudAuthTokenCb,
-            getCloudAuthTokenCp = getCloudAuthTokenCb,
-            addCloudRefreshTokenCp = setCloudRefreshTokenCb,
-            getCloudRefreshTokenCp = getCloudRefreshTokenCb,
-            addFusionAuthTokenCp = setFusionAuthTokenCb,
-            getFusionAuthTokenCp = getFusionAuthTokenCb,
-            addPublicKeyCp = setPublicKeyCb,
-            getPublicKeyCp = getPublicKeyCb,
-            addPrivateKeyCp = setPrivateKeyCb,
-            getPrivateKeyCp = getPrivateKeyCb,
-            setKeyPairVerifiedCp = setKeyPairVerifiedCb,
-            getKeyPairVerifiedCp = getKeyPairVerifiedCb,
-            addUserIdCp = setUserIdCb,
-            getUserIdCp = getUserIdCb,
-            addUserEmailCp = setUserEmailCb,
-            getUserEmailCp = getUserEmailCb,
-            addCertificateChainCp = setCertificateChainCb,
-            getCertificateChainCp = getCertificateChainCb,
-            clearCp = clearCb
+            setEntryCp = hostSetEntry,
+            getEntryCp = hostGetEntry,
+            clearEntriesCp = hostClearEntries
         )
     }
 
@@ -310,6 +219,30 @@ class MingwSecureStorageTest {
     }
 
     @Test
+    fun shouldStoreAndRetrieveEmptyValue() = runTest {
+        // Given
+        val email = ""
+
+        // When
+        storage.addUserEmail(email)
+
+        // Then
+        assertEquals(email, storage.getUserEmail())
+    }
+
+    @Test
+    fun shouldStoreAndRetrieveNonAsciiValue() = runTest {
+        // Given
+        val email = "jürgen.müller@dööördeck.com"
+
+        // When
+        storage.addUserEmail(email)
+
+        // Then
+        assertEquals(email, storage.getUserEmail())
+    }
+
+    @Test
     fun shouldClearAllData() = runTest {
         // Given
         storage.addCloudAuthToken(randomString())
@@ -352,7 +285,7 @@ class MingwSecureStorageTest {
     }
 
     @Test
-    fun shouldRoundTripByteArraysThroughBase64() = runTest {
+    fun shouldStoreEntriesUnderTheAgreedKeys() = runTest {
         // Given
         val publicKey = randomByteArray()
         val privateKey = randomByteArray()
@@ -364,9 +297,9 @@ class MingwSecureStorageTest {
         storage.setKeyPairVerified(verifiedKey)
 
         // Then
-        assertTrue { backingStore["publicKey"]!!.isNotEmpty() }
-        assertTrue { backingStore["privateKey"]!!.isNotEmpty() }
-        assertTrue { backingStore["keyPairVerified"]!!.isNotEmpty() }
+        assertTrue { hostStorageEntries[SecureStorageKeys.PUBLIC_KEY]!!.isNotEmpty() }
+        assertTrue { hostStorageEntries[SecureStorageKeys.PRIVATE_KEY]!!.isNotEmpty() }
+        assertTrue { hostStorageEntries[SecureStorageKeys.KEY_PAIR_VERIFIED]!!.isNotEmpty() }
         assertContentEquals(publicKey, storage.getPublicKey())
         assertContentEquals(privateKey, storage.getPrivateKey())
         assertContentEquals(verifiedKey, storage.getKeyPairVerified())

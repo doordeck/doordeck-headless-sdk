@@ -70,7 +70,7 @@ class PlatformApiTest : CallbackTest() {
      */
     private suspend fun deleteLeftoverApplications() {
         val applicationsResponse = callbackApiCall<ResultData<List<BasicApplicationResponse>>> {
-            PlatformApi.listApplications(TestCallback)
+            PlatformApi.listApplications(callback = TestCallback)
         }
         applicationsResponse.success?.result?.filter { application ->
             application.name.startsWith(TEST_MAIN_APPLICATION_NAME) &&
@@ -140,7 +140,7 @@ class PlatformApiTest : CallbackTest() {
 
     private suspend fun listApplications(): List<BasicApplicationResponse> =
         callbackApiCall<ResultData<List<BasicApplicationResponse>>> {
-            PlatformApi.listApplications(TestCallback)
+            PlatformApi.listApplications(callback = TestCallback)
         }.unwrap()
 
     @Test
@@ -572,14 +572,14 @@ class PlatformApiTest : CallbackTest() {
             val applicationAuthToken = "$headerB64.$bodyB64.$signatureB64"
 
             // When
-            ContextManager.clearContext()
-            ContextManager.setCloudAuthToken(applicationAuthToken) // Override the context auth token with the application auth token
+            ContextManager.clearContext(callback = TestCallback)
+            ContextManager.setCloudAuthToken(applicationAuthToken, callback = TestCallback) // Override the context auth token with the application auth token
             // Perform a request to create the new user and attach it to the application
             callbackApiCall<ResultData<BasicUserDetailsResponse>> {
-                AccountApi.getUserDetails(TestCallback)
+                AccountApi.getUserDetails(callback = TestCallback)
             }.unwrap()
-            ContextManager.clearContext()
-            ContextManager.setCloudAuthToken(authToken) // Restore the context token
+            ContextManager.clearContext(callback = TestCallback)
+            ContextManager.setCloudAuthToken(authToken, callback = TestCallback) // Restore the context token
 
             // Then
             val applicationUsersResponse = callbackApiCall<ResultData<List<BasicApplicationUserResponse>>> {
@@ -593,14 +593,14 @@ class PlatformApiTest : CallbackTest() {
             assertEquals(applicationJwtBody.name, applicationUsersResponse.first().displayName)
             assertEquals(applicationUserId, applicationUsersResponse.first().foreignKey)
 
-            ContextManager.clearContext()
-            ContextManager.setCloudAuthToken(applicationAuthToken) // Override the context auth token with the application auth token
+            ContextManager.clearContext(callback = TestCallback)
+            ContextManager.setCloudAuthToken(applicationAuthToken, callback = TestCallback) // Override the context auth token with the application auth token
             // Cleanup the application user
             callbackApiCall<ResultData<Unit>> {
-                AccountApi.deleteAccount(TestCallback)
+                AccountApi.deleteAccount(callback = TestCallback)
             }.unwrap()
-            ContextManager.clearContext()
-            ContextManager.setCloudAuthToken(authToken) // Restore the context token
+            ContextManager.clearContext(callback = TestCallback)
+            ContextManager.setCloudAuthToken(authToken, callback = TestCallback) // Restore the context token
         }
     }
 
