@@ -44,13 +44,16 @@ typealias ResultCallback = CPointer<CFunction<(Long, CPointer<ByteVar>) -> Unit>
 fun sdkInitialize(configJson: String?, requestId: Long, callback: ResultCallback) = callback.guard(requestId) {
     callback.reply<Unit>(requestId) {
         val config = configJson?.fromJson<SdkConfigData>() ?: SdkConfigData()
+        // A registered host storage belongs to this initialization only, whether it succeeds or not
+        val secureStorage = hostSecureStorage
+        hostSecureStorage = null
         KDoordeckFactory.initialize(
             sdkConfig = SdkConfig.Builder()
                 .setApiEnvironment(config.apiEnvironment)
                 .setCloudAuthToken(config.cloudAuthToken)
                 .setCloudRefreshToken(config.cloudRefreshToken)
                 .setFusionHost(config.fusionHost)
-                .setSecureStorageOverride(hostSecureStorage)
+                .setSecureStorageOverride(secureStorage)
                 .setDebugLogging(config.debugLogging.toString())
                 .build()
         )

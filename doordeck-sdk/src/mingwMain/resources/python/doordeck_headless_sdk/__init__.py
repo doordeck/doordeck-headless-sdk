@@ -61,18 +61,26 @@ class Doordeck:
     ) -> None:
         # Registered before initializing: initialization reads the secure storage to restore any
         # previously stored context.
+        previous_storage = _secure_storage.current()
         if secure_storage_impl is not None:
             _secure_storage.register(secure_storage_impl)
 
-        _transport.initialize(
-            {
-                "apiEnvironment": api_environment,
-                "cloudAuthToken": cloud_auth_token,
-                "cloudRefreshToken": cloud_refresh_token,
-                "fusionHost": fusion_host,
-                "debugLogging": debug_logging,
-            }
-        )
+        try:
+            _transport.initialize(
+                {
+                    "apiEnvironment": api_environment,
+                    "cloudAuthToken": cloud_auth_token,
+                    "cloudRefreshToken": cloud_refresh_token,
+                    "fusionHost": fusion_host,
+                    "debugLogging": debug_logging,
+                }
+            )
+        except BaseException:
+            # The SDK refused, typically because an instance is already running: that instance must keep
+            # the storage it was created with, like on every other platform where a failed initialize
+            # has no effect.
+            _secure_storage.restore(previous_storage)
+            raise
 
         self.account = Account()
         self.accountless = Accountless()

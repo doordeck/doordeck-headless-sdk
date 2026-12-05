@@ -23,20 +23,31 @@ public class DoordeckSdk
     {
         // Registered before creating the SDK: initialisation reads the secure storage to restore any
         // previously stored context.
+        var previousStorage = SecureStorage.Implementation;
         if (secureStorageImpl != null)
         {
             SecureStorage.Implementation = secureStorageImpl;
             SecureStorage.Register();
         }
 
-        Dispatcher.Create<object>(new
+        try
         {
-            apiEnvironment = apiEnvironment.ToString(),
-            cloudAuthToken,
-            cloudRefreshToken,
-            fusionHost,
-            debugLogging = debugLogging ?? false
-        }).GetAwaiter().GetResult();
+            Dispatcher.Create<object>(new
+            {
+                apiEnvironment = apiEnvironment.ToString(),
+                cloudAuthToken,
+                cloudRefreshToken,
+                fusionHost,
+                debugLogging = debugLogging ?? false
+            }).GetAwaiter().GetResult();
+        }
+        catch
+        {
+            // The SDK refused, typically because an instance is already running: that instance must keep the
+            // storage it was created with, like on every other platform where a failed initialize has no effect.
+            SecureStorage.Implementation = previousStorage;
+            throw;
+        }
     }
 
     public Account GetAccount() => _account;

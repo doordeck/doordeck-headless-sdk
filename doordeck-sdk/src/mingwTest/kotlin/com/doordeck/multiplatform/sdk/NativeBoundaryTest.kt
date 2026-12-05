@@ -28,6 +28,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -234,6 +235,39 @@ class NativeBoundaryTest : CallbackTest() {
 
         // Then
         assertEquals(token, hostStorageEntries[SecureStorageKeys.CLOUD_AUTH_TOKEN])
+        assertEquals(token, dispatch<String?>("context.getCloudAuthToken").unwrap())
+    }
+
+    @Test
+    fun shouldUseTheHostSecureStorageForTheNextInitializationOnly() = runTest {
+        // Given - an instance created with the host storage, then released
+        val config = SdkConfigData(apiEnvironment = TEST_ENVIRONMENT.name).toJson()
+        sdkSetSecureStorage(hostSetEntry, hostGetEntry, hostClearEntries)
+        resultCallbackApiCall<ResultData<Unit>> { requestId, callback -> sdkInitialize(config, requestId, callback) }.unwrap()
+        resultCallbackApiCall<ResultData<Unit>> { requestId, callback -> sdkRelease(requestId, callback) }.unwrap()
+
+        // When - the next instance registers no storage
+        resultCallbackApiCall<ResultData<Unit>> { requestId, callback -> sdkInitialize(config, requestId, callback) }.unwrap()
+        dispatch<Unit>("context.setCloudAuthToken", randomString()).unwrap()
+
+        // Then - it does not inherit the previous one
+        assertFalse { hostStorageEntries.containsKey(SecureStorageKeys.CLOUD_AUTH_TOKEN) }
+    }
+
+    @Test
+    fun shouldKeepTheRunningInstanceStorageWhenASecondInitializationFails() = runTest {
+        // Given - a running instance on the default storage
+        val config = SdkConfigData(apiEnvironment = TEST_ENVIRONMENT.name).toJson()
+        resultCallbackApiCall<ResultData<Unit>> { requestId, callback -> sdkInitialize(config, requestId, callback) }.unwrap()
+
+        // When - a second instance registers the host storage and is refused
+        sdkSetSecureStorage(hostSetEntry, hostGetEntry, hostClearEntries)
+        resultCallbackApiCall<ResultData<Unit>> { requestId, callback -> sdkInitialize(config, requestId, callback) }.unwrapFailure()
+        val token = randomString()
+        dispatch<Unit>("context.setCloudAuthToken", token).unwrap()
+
+        // Then - the running instance still writes to its own storage
+        assertFalse { hostStorageEntries.containsKey(SecureStorageKeys.CLOUD_AUTH_TOKEN) }
         assertEquals(token, dispatch<String?>("context.getCloudAuthToken").unwrap())
     }
 }

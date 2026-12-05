@@ -138,6 +138,17 @@ def _address_of(callback: Any) -> int:
     return address
 
 
+def current() -> Any:
+    """The implementation currently receiving the SDK's entries, if any."""
+    return _implementation
+
+
+def restore(implementation: Any) -> None:
+    """Puts back an implementation returned by :func:`current`, after a failed initialization."""
+    global _implementation
+    _implementation = implementation
+
+
 def register(implementation: Any) -> None:
     """Hands `implementation` to the SDK. Must be called before initialising it, because
     initialisation reads the storage to restore any previously stored context."""

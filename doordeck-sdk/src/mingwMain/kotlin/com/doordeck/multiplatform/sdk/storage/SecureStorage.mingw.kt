@@ -63,7 +63,9 @@ internal typealias clearEntriesCallback = CPointer<CFunction<() -> Unit>>
 internal var hostSecureStorage: SecureStorage? = null
 
 /**
- * Registers a host provided secure storage, to be picked up by the next `sdk_initialize`.
+ * Registers a host provided secure storage, to be picked up by the next `sdk_initialize` and by that one only: an
+ * initialization that fails or a later one without a registration must not inherit it, so that every instance uses
+ * exactly the storage it was created with, like on the other platforms.
  */
 @CName("sdk_set_secure_storage")
 fun sdkSetSecureStorage(
