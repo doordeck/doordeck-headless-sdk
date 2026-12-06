@@ -45,14 +45,7 @@ class AuthKey:
 
 @dataclass
 class RsaKey(AuthKey):
-    kty: str
-    p: str
-    q: str
-    d: str
     e: str
-    qi: str
-    dp: str
-    dq: str
     n: str
 
     def __post_init__(self):
@@ -61,8 +54,6 @@ class RsaKey(AuthKey):
 
 @dataclass
 class EcKey(AuthKey):
-    kty: str
-    d: str
     crv: str
     x: str
     y: str
@@ -73,8 +64,6 @@ class EcKey(AuthKey):
 
 @dataclass
 class Ed25519Key(AuthKey):
-    kty: str
-    d: str
     crv: str
     x: str
 
