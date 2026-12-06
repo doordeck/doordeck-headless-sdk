@@ -41,6 +41,7 @@ class AuthKey:
     kid: str
     alg: typing.Optional[str]
     kty: str = field(init=False)
+    type: str = field(init=False)
 
 @dataclass
 class RsaKey(AuthKey):
@@ -56,6 +57,7 @@ class RsaKey(AuthKey):
 
     def __post_init__(self):
         self.kty = "RSA"
+        self.type = "rsa"
 
 @dataclass
 class EcKey(AuthKey):
@@ -67,6 +69,7 @@ class EcKey(AuthKey):
 
     def __post_init__(self):
         self.kty = "EC"
+        self.type = "ec"
 
 @dataclass
 class Ed25519Key(AuthKey):
@@ -77,6 +80,7 @@ class Ed25519Key(AuthKey):
 
     def __post_init__(self):
         self.kty = "OKP"
+        self.type = "ed25519"
 
 @dataclass
 class TimeRequirement:

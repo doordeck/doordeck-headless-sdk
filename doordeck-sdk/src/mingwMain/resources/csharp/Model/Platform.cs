@@ -43,6 +43,14 @@ public class EmailCallToAction(Uri actionTarget, string headline, string actionT
     public string ActionText { get; set; } = actionText;
 }
 
+/// <summary>
+/// Discriminated so that the SDK can tell the variants apart. Without it the serializer would write only the
+/// properties declared here and drop each key's own material.
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(RsaKey), "rsa")]
+[JsonDerivedType(typeof(EcKey), "ec")]
+[JsonDerivedType(typeof(Ed25519Key), "ed25519")]
 public interface IAuthKey
 {
     string Kid { get; }
