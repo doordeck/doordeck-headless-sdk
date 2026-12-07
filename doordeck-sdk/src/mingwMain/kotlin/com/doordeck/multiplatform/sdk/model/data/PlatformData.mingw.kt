@@ -1,5 +1,6 @@
 package com.doordeck.multiplatform.sdk.model.data
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -105,6 +106,7 @@ sealed interface AuthKeyData {
 }
 
 @Serializable
+@SerialName("rsa")
 internal data class RsaKeyData(
     override val kty: String = "RSA",
     override val use: String,
@@ -115,6 +117,7 @@ internal data class RsaKeyData(
 ): AuthKeyData
 
 @Serializable
+@SerialName("ec")
 internal data class EcKeyData(
     override val kty: String = "EC",
     override val use: String,
@@ -126,6 +129,7 @@ internal data class EcKeyData(
 ): AuthKeyData
 
 @Serializable
+@SerialName("ed25519")
 internal data class Ed25519KeyData(
     override val kty: String = "OKP",
     override val use: String,

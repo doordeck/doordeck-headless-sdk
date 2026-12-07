@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using Doordeck.Headless.Sdk.Converter;
+
 namespace Doordeck.Headless.Sdk.Model.Responses;
 
 public class AssistedLoginResponse
@@ -14,5 +17,6 @@ public class AssistedRegisterEphemeralKeyResponse
 
 public class ServerTimeResponse
 {
+    [JsonConverter(typeof(DateTimeMillisecondsJsonConverter))]
     public required DateTime Now { get; set; }
 }
