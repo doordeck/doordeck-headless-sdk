@@ -33,7 +33,7 @@ internal val TEST_HTTP_CLIENT = createHttpClient()
 
 /**
  * Builds a client on top of [mockEngine] that mirrors the production configuration of this client (response
- * validation, content negotiation and the exception/auth interceptors, without timeouts, logging, pinning or the
+ * validation, content negotiation and the exception/auth interceptors, without timeouts, logging or the
  * default request) and installs it in place of the shared one.
  *
  * The returned client does not need to be closed by the test: [resetSdkState] closes it and reinstalls the shared

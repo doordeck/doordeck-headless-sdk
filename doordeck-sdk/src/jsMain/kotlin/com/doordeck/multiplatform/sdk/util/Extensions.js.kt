@@ -1,13 +1,8 @@
 package com.doordeck.multiplatform.sdk.util
 
-import io.ktor.client.HttpClientConfig
 import kotlin.js.collections.JsArray
 import kotlin.js.collections.JsMap
 import kotlin.js.collections.JsSet
-
-internal actual fun HttpClientConfig<*>.installCertificatePinner() {
-    // Certificate pinner is not supported on the JS engine
-}
 
 internal inline fun <reified T>emptyJsArray(): JsArray<T> = mutableListOf<T>().asJsArrayView()
 

@@ -1,13 +1,8 @@
 package com.doordeck.multiplatform.sdk.util
 
-import com.doordeck.multiplatform.sdk.Constants.CERTIFICATE_PINNER_DOMAIN_PATTERN
-import com.doordeck.multiplatform.sdk.Constants.TRUSTED_CERTIFICATES
-import io.ktor.client.HttpClientConfig
-import io.ktor.client.engine.okhttp.OkHttpConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.future.future
-import okhttp3.CertificatePinner
 import java.net.InetAddress
 import java.net.URI
 import java.net.URL
@@ -20,19 +15,6 @@ import java.time.format.DateTimeFormatter
 import java.util.EnumSet
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
-
-@JvmSynthetic
-internal actual fun HttpClientConfig<*>.installCertificatePinner() {
-    engine {
-        if (this is OkHttpConfig) {
-            config {
-                certificatePinner(CertificatePinner.Builder()
-                    .add(CERTIFICATE_PINNER_DOMAIN_PATTERN, *TRUSTED_CERTIFICATES.toTypedArray())
-                    .build())
-            }
-        }
-    }
-}
 
 private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
 private val DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd")

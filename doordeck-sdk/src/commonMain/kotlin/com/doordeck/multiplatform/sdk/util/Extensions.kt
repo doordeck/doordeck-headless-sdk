@@ -243,12 +243,6 @@ internal fun HttpClient.addExceptionInterceptor() {
 }
 
 /**
- * Platform-specific implementation for certificate pinning.
- * This ensures that the client only trusts specific certificates.
- */
-internal expect fun HttpClientConfig<*>.installCertificatePinner()
-
-/**
  * Converts an object to its JSON string representation.
  *
  * @return JSON string representation of the object
