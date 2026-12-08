@@ -66,6 +66,9 @@ private val mavenPublish = MavenPublishData()
 private val nugetPublish = NugetPublishData()
 private val pypiPublish = PyPiPublishData()
 
+private val isMacHost = System.getProperty("os.name")
+    .startsWith("Mac", ignoreCase = true)
+
 data class AppleMinVersions(
     val ios: Int,
     val macos: Int,
@@ -99,7 +102,6 @@ kotlin {
         watchosArm64(), watchosDeviceArm64(), watchosSimulatorArm64()   // watchOS
     )
 
-    val isMacHost = System.getProperty("os.name").startsWith("Mac", ignoreCase = true)
     appleTargets.forEach {
         it.binaries.framework {
             baseName = spmPublish.packageName
@@ -313,44 +315,44 @@ tasks.withType<AbstractTestTask>().configureEach {
     }
 }
 
-private val isMacHost = System.getProperty("os.name").startsWith("Mac", ignoreCase = true)
-
 /**
- * Simulator runtimes the test tasks run on. [runtimePrefix] is the prefix of the CoreSimulator runtime
- * identifier (`com.apple.CoreSimulator.SimRuntime.iOS-18-2`, `...SimRuntime.watchOS-11-2`, ...).
+ * Simulator runtimes the Kotlin/Native test tasks run on. [runtimeId] is the platform segment of the CoreSimulator
+ * runtime identifier, e.g. `com.apple.CoreSimulator.SimRuntime.iOS-18-2` or `com.apple.CoreSimulator.SimRuntime.watchOS-11-2`.
  */
-private enum class SimulatorRuntime(val runtimePrefix: String) {
-    IOS("iOS"),
-    WATCHOS("watchOS");
+private enum class SimulatorRuntime(val runtimeId: String, private val testTaskPrefix: String) {
+    IOS("iOS", "ios"),
+    WATCHOS("watchOS", "watchos");
+
+    val displayName: String get() = name.lowercase().replaceFirstChar(Char::titlecase)
 
     companion object {
-        fun forTestTask(taskName: String): SimulatorRuntime = when {
-            taskName.startsWith("ios") -> IOS
-            taskName.startsWith("watchos") -> WATCHOS
-            else -> error("Unknown simulator runtime for task '$taskName'")
-        }
+        fun forTestTask(taskName: String): SimulatorRuntime = entries.firstOrNull { taskName.startsWith(it.testTaskPrefix) }
+            ?: error("Unknown simulator runtime for task '$taskName'")
     }
 }
 
 /**
  * Resolves the UDID of the simulator used for [runtime]: an already booted device if there is one, otherwise the
- * first available device of the newest installed runtime. Evaluated lazily, so `xcrun` only runs on macOS when a
- * simulator test task actually executes.
+ * first available device of the newest installed runtime. Evaluated lazily, so `xcrun` only runs when a simulator
+ * test task actually executes.
  */
 private fun Project.simulatorDevice(runtime: SimulatorRuntime): Provider<String> =
     providers.exec { commandLine("xcrun", "simctl", "list", "devices", "available", "-j") }
         .standardOutput.asText.map { json ->
-            @Suppress("UNCHECKED_CAST")
-            val devices = (JsonSlurper().parseText(json) as Map<String, Any>)["devices"] as Map<String, List<Map<String, Any?>>>
-            val candidates = devices.entries
-                .filter { it.key.contains(".SimRuntime.${runtime.runtimePrefix}-") }
-                .sortedByDescending { it.key } // Newest runtime first
-                .flatMap { it.value }
+            val devicesByRuntime = (JsonSlurper().parseText(json) as? Map<*, *>)?.get("devices") as? Map<*, *>
+                ?: emptyMap<Any, Any>()
+            val candidates = devicesByRuntime.entries
+                .asSequence()
+                .filter { (it.key as? String)?.contains(".SimRuntime.${runtime.runtimeId}-") == true }
+                .sortedByDescending { it.key as String } // Newest runtime first
+                .flatMap { (it.value as? List<*>).orEmpty() }
+                .filterIsInstance<Map<*, *>>()
                 .filter { it["isAvailable"] == true }
+                .toList()
             val device = candidates.firstOrNull { it["state"] == "Booted" }
                 ?: candidates.firstOrNull()
-                ?: error("No available ${runtime.runtimePrefix} simulator found, install one with Xcode")
-            device["udid"] as String
+                ?: error("No available ${runtime.runtimeId} simulator found, install one with Xcode")
+            device["udid"] as? String ?: error("Simulator entry without UDID: $device")
         }
 
 /**
@@ -360,22 +362,23 @@ private fun Project.simulatorDevice(runtime: SimulatorRuntime): Provider<String>
  * simulator instead gives them regular certificate validation, so no trust relaxation is needed in the SDK.
  */
 if (isMacHost) {
-    val bootTasks = SimulatorRuntime.entries.associateWith { runtime ->
+    val simulators = SimulatorRuntime.entries.associateWith { runtime ->
         val device = simulatorDevice(runtime)
-        tasks.register<Exec>("boot${runtime.name.lowercase().replaceFirstChar(Char::titlecase)}Simulator") {
-            description = "Boots the ${runtime.runtimePrefix} simulator used by the Kotlin/Native tests"
+        val boot = tasks.register<Exec>("boot${runtime.displayName}Simulator") {
+            description = "Boots the ${runtime.runtimeId} simulator used by the Kotlin/Native tests"
             inputs.property("device", device)
             // `bootstatus -b` boots the device when needed and blocks until it is ready; it is a no-op if already booted
             commandLine("xcrun", "simctl", "bootstatus")
             argumentProviders.add { listOf(device.get(), "-b") }
         }
+        device to boot
     }
 
     tasks.withType<KotlinNativeSimulatorTest>().configureEach {
-        val runtime = SimulatorRuntime.forTestTask(name)
-        dependsOn(bootTasks.getValue(runtime))
+        val (simulator, boot) = simulators.getValue(SimulatorRuntime.forTestTask(name))
+        dependsOn(boot)
         standalone.set(false)
-        device.set(simulatorDevice(runtime))
+        device.set(simulator)
     }
 }
 
