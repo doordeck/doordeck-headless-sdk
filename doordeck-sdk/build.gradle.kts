@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
 import com.vanniktech.maven.publish.DeploymentValidation
+import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.tasks.CInteropProcess
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import java.io.ByteArrayInputStream
@@ -309,6 +310,72 @@ mavenPublishing {
 tasks.withType<AbstractTestTask>().configureEach {
     testLogging {
         events = setOf(TestLogEvent.STARTED, TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED, TestLogEvent.STANDARD_OUT, TestLogEvent.STANDARD_ERROR)
+    }
+}
+
+private val isMacHost = System.getProperty("os.name").startsWith("Mac", ignoreCase = true)
+
+/**
+ * Simulator runtimes the test tasks run on. [runtimePrefix] is the prefix of the CoreSimulator runtime
+ * identifier (`com.apple.CoreSimulator.SimRuntime.iOS-18-2`, `...SimRuntime.watchOS-11-2`, ...).
+ */
+private enum class SimulatorRuntime(val runtimePrefix: String) {
+    IOS("iOS"),
+    WATCHOS("watchOS");
+
+    companion object {
+        fun forTestTask(taskName: String): SimulatorRuntime = when {
+            taskName.startsWith("ios") -> IOS
+            taskName.startsWith("watchos") -> WATCHOS
+            else -> error("Unknown simulator runtime for task '$taskName'")
+        }
+    }
+}
+
+/**
+ * Resolves the UDID of the simulator used for [runtime]: an already booted device if there is one, otherwise the
+ * first available device of the newest installed runtime. Evaluated lazily, so `xcrun` only runs on macOS when a
+ * simulator test task actually executes.
+ */
+private fun Project.simulatorDevice(runtime: SimulatorRuntime): Provider<String> =
+    providers.exec { commandLine("xcrun", "simctl", "list", "devices", "available", "-j") }
+        .standardOutput.asText.map { json ->
+            @Suppress("UNCHECKED_CAST")
+            val devices = (JsonSlurper().parseText(json) as Map<String, Any>)["devices"] as Map<String, List<Map<String, Any?>>>
+            val candidates = devices.entries
+                .filter { it.key.contains(".SimRuntime.${runtime.runtimePrefix}-") }
+                .sortedByDescending { it.key } // Newest runtime first
+                .flatMap { it.value }
+                .filter { it["isAvailable"] == true }
+            val device = candidates.firstOrNull { it["state"] == "Booted" }
+                ?: candidates.firstOrNull()
+                ?: error("No available ${runtime.runtimePrefix} simulator found, install one with Xcode")
+            device["udid"] as String
+        }
+
+/**
+ * Kotlin/Native runs simulator tests with `simctl spawn --standalone`, which starts the test binary without the
+ * services of a booted simulator. In that mode the system trust store is unavailable and every HTTPS request fails
+ * with `NSURLErrorDomain -1202` (see https://youtrack.jetbrains.com/issue/KT-38317). Running the tests in a booted
+ * simulator instead gives them regular certificate validation, so no trust relaxation is needed in the SDK.
+ */
+if (isMacHost) {
+    val bootTasks = SimulatorRuntime.entries.associateWith { runtime ->
+        val device = simulatorDevice(runtime)
+        tasks.register<Exec>("boot${runtime.name.lowercase().replaceFirstChar(Char::titlecase)}Simulator") {
+            description = "Boots the ${runtime.runtimePrefix} simulator used by the Kotlin/Native tests"
+            inputs.property("device", device)
+            // `bootstatus -b` boots the device when needed and blocks until it is ready; it is a no-op if already booted
+            commandLine("xcrun", "simctl", "bootstatus")
+            argumentProviders.add { listOf(device.get(), "-b") }
+        }
+    }
+
+    tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+        val runtime = SimulatorRuntime.forTestTask(name)
+        dependsOn(bootTasks.getValue(runtime))
+        standalone.set(false)
+        device.set(simulatorDevice(runtime))
     }
 }
 
