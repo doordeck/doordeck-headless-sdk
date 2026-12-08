@@ -6,7 +6,6 @@ import com.doordeck.multiplatform.sdk.logger.SdkLogger
 import com.doordeck.multiplatform.sdk.util.addCloudAuthInterceptor
 import com.doordeck.multiplatform.sdk.util.addExceptionInterceptor
 import com.doordeck.multiplatform.sdk.util.addFusionAuthInterceptor
-import com.doordeck.multiplatform.sdk.util.installCertificatePinner
 import com.doordeck.multiplatform.sdk.util.installContentNegotiation
 import com.doordeck.multiplatform.sdk.util.installDefaultRequest
 import com.doordeck.multiplatform.sdk.util.installLogging
@@ -46,7 +45,6 @@ internal fun createCloudHttpClient(): HttpClient {
     return HttpClient {
         installContentNegotiation()
         installTimeout()
-        installCertificatePinner()
         installUserAgent()
         installLogging()
         installResponseValidator()

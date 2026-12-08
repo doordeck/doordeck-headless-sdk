@@ -1,10 +1,5 @@
 package com.doordeck.multiplatform.sdk.util
 
-import com.doordeck.multiplatform.sdk.Constants.CERTIFICATE_PINNER_DOMAIN_PATTERN
-import com.doordeck.multiplatform.sdk.Constants.TRUSTED_CERTIFICATES
-import io.ktor.client.HttpClientConfig
-import io.ktor.client.engine.darwin.DarwinClientEngineConfig
-import io.ktor.client.engine.darwin.certificates.CertificatePinner
 import kotlinx.datetime.toNSDate
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarIdentifierGregorian
@@ -17,52 +12,15 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
-import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSTimeInterval
 import platform.Foundation.NSTimeZone
-import platform.Foundation.NSURLAuthenticationMethodServerTrust
 import platform.Foundation.NSURLComponents
-import platform.Foundation.NSURLCredential
-import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
-import platform.Foundation.NSURLSessionAuthChallengeUseCredential
 import platform.Foundation.NSUUID
-import platform.Foundation.credentialForTrust
 import platform.Foundation.dateWithTimeIntervalSince1970
-import platform.Foundation.serverTrust
 import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.timeZoneWithAbbreviation
 import platform.Foundation.timeZoneWithName
 import kotlin.time.Instant
-
-internal actual fun HttpClientConfig<*>.installCertificatePinner() {
-    engine {
-        if (this is DarwinClientEngineConfig) {
-            if (!isRunningOnSimulator()) {
-                val certificatePinner = CertificatePinner.Builder()
-                    .add(CERTIFICATE_PINNER_DOMAIN_PATTERN, *TRUSTED_CERTIFICATES.toTypedArray())
-                handleChallenge(certificatePinner.build())
-            } else {
-                handleChallenge { _, _, challenge, completionHandler ->
-                    if (challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust) {
-                        val serverTrust = challenge.protectionSpace.serverTrust!!
-                        completionHandler(
-                            NSURLSessionAuthChallengeUseCredential,
-                            NSURLCredential.credentialForTrust(serverTrust)
-                        )
-                    } else {
-                        completionHandler(
-                            NSURLSessionAuthChallengePerformDefaultHandling,
-                            null
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun isRunningOnSimulator(): Boolean =
-    NSProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] != null
 
 internal fun String.toNsUuid(): NSUUID = NSUUID(this)
 

@@ -4,17 +4,12 @@ import com.doordeck.multiplatform.sdk.ResultCallback
 import com.doordeck.multiplatform.sdk.model.data.FailedResultData
 import com.doordeck.multiplatform.sdk.model.data.ResultData
 import com.doordeck.multiplatform.sdk.model.data.SuccessResultData
-import io.ktor.client.HttpClientConfig
 import kotlinx.cinterop.cstr
 import kotlinx.cinterop.invoke
 import kotlinx.cinterop.memScoped
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-
-internal actual fun HttpClientConfig<*>.installCertificatePinner() {
-    // Certificate pinner is not supported on the WinHttp engine
-}
 
 /**
  * Runs [block] and reports anything it throws through the callback as a failure for request [id]. Kotlin/Native

@@ -41,7 +41,7 @@ internal object LocalUnlockClient {
                     /**
                      * We will use the [CloudHttpClient] to send requests to the cloud endpoint and the [HttpClient]
                      * for the local endpoint. This separation is necessary because the configuration of the
-                     * CloudHttpClient—with features like certificate pinning and auth interceptors—could
+                     * CloudHttpClient—with features like auth interceptors—could
                      * cause requests to the local endpoint to fail
                      */
                     val client = if (it == cloudEndpoint) CloudHttpClient.client else HttpClient.client
