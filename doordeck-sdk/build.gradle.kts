@@ -228,10 +228,10 @@ kotlin {
 
         jsMain.dependencies {
             implementation(libs.ktor.client.js)
-            implementation(npm("libsodium-wrappers-sumo", libs.versions.libsodium.sumo.get()))
-            implementation(npm("asn1js", libs.versions.asn1js.get()))
-            implementation(npm("pkijs", libs.versions.pkijs.get()))
-            implementation(npm("ws", "8.21.0"))
+            npm("libsodium-wrappers-sumo", libs.versions.libsodium.sumo.get())
+            npm("asn1js", libs.versions.asn1js.get())
+            npm("pkijs", libs.versions.pkijs.get())
+            npm("ws", "8.21.0")
         }
 
         mingwMain.dependencies {
