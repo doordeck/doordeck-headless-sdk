@@ -4,6 +4,7 @@ import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.model.data.BasicMlDsaKey
 import com.doordeck.multiplatform.sdk.model.data.toBasicAuthKey
 import com.doordeck.multiplatform.sdk.model.responses.BasicMlDsaKeyResponse
+import com.doordeck.multiplatform.sdk.model.responses.BasicUnknownKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.toAuthKey
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.jwk.JWK
@@ -176,5 +177,17 @@ class MlDsaKeyTest {
         assertEquals(key.keyID, mlDsaJwk.keyID)
         assertEquals(setOf(KeyOperation.VERIFY), mlDsaJwk.keyOperations)
         assertEquals(key.computeThumbprint(), mlDsaJwk.computeThumbprint())
+    }
+
+    @Test
+    fun shouldSkipUnknownKeyTypes() {
+        // Given
+        val response = BasicUnknownKeyResponse(use = "sig", kid = "future")
+
+        // When
+        val jwk = response.toAuthKey()
+
+        // Then
+        assertNull(jwk)
     }
 }

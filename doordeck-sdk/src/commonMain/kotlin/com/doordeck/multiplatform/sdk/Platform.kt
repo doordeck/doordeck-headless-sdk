@@ -3,6 +3,8 @@ package com.doordeck.multiplatform.sdk
 import com.doordeck.multiplatform.sdk.context.ConfigContext
 import com.doordeck.multiplatform.sdk.exceptions.SdkException
 import com.doordeck.multiplatform.sdk.logger.SdkLogger
+import com.doordeck.multiplatform.sdk.model.responses.BasicAuthKeyResponse
+import com.doordeck.multiplatform.sdk.model.responses.BasicUnknownKeyResponse
 import com.doordeck.multiplatform.sdk.util.addCloudAuthInterceptor
 import com.doordeck.multiplatform.sdk.util.addExceptionInterceptor
 import com.doordeck.multiplatform.sdk.util.addFusionAuthInterceptor
@@ -17,6 +19,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.modules.SerializersModule
 import kotlin.jvm.JvmSynthetic
 import kotlin.time.Duration.Companion.seconds
 
@@ -38,6 +41,11 @@ internal val JSON = Json {
     encodeDefaults = true
     ignoreUnknownKeys = true
     isLenient = true
+    serializersModule = SerializersModule {
+        // An application auth key with a kty this SDK version does not model is read as an unknown key instead of
+        // failing the whole application response
+        polymorphicDefaultDeserializer(BasicAuthKeyResponse::class) { BasicUnknownKeyResponse.serializer() }
+    }
 }
 
 @JvmSynthetic

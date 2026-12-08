@@ -4,13 +4,11 @@ import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.util.fromJson
 import com.doordeck.multiplatform.sdk.util.toJson
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
@@ -79,20 +77,42 @@ class PlatformResponsesTest {
     }
 
     @Test
-    fun shouldFailOnUnknownKeyType() = runTest {
-        // Given - a key type this SDK version does not model
+    fun shouldDeserializeApplicationWithUnknownKeyType() = runTest {
+        // Given - a key type this SDK version does not model, next to a known one
         val json = applicationJson(
             """
+            "my-ec-key": {
+              "kty": "EC",
+              "use": "sig",
+              "kid": "my-ec-key",
+              "crv": "P-256",
+              "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+              "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM"
+            },
             "my-future-key": {
               "kty": "FUTURE",
               "use": "sig",
-              "kid": "my-future-key"
+              "key_ops": ["verify"],
+              "kid": "my-future-key",
+              "alg": "FUTURE-1",
+              "exp": 1735689600,
+              "material": "AQAB"
             }
             """
         )
 
-        // When / Then
-        assertFailsWith<SerializationException> { json.fromJson<BasicApplicationResponse>() }
+        // When
+        val application = json.fromJson<BasicApplicationResponse>()
+
+        // Then
+        assertEquals(2, application.authKeys.size)
+        assertIs<BasicEcKeyResponse>(application.authKeys["my-ec-key"])
+        val unknownKey = assertIs<BasicUnknownKeyResponse>(application.authKeys["my-future-key"])
+        assertEquals("sig", unknownKey.use)
+        assertEquals("my-future-key", unknownKey.kid)
+        assertEquals("FUTURE-1", unknownKey.alg)
+        assertEquals(listOf("verify"), unknownKey.ops)
+        assertEquals(1735689600L, unknownKey.exp)
     }
 
     @Test

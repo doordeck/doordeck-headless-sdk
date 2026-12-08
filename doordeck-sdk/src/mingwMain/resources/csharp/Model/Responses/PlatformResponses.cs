@@ -25,12 +25,13 @@ public class ApplicationResponse
 
 public interface IAuthKeyResponse;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "kty")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kty",
+    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
 [JsonDerivedType(typeof(RsaKeyResponse), "RSA")]
 [JsonDerivedType(typeof(EcKeyResponse), "EC")]
 [JsonDerivedType(typeof(Ed25519KeyResponse), "OKP")]
 [JsonDerivedType(typeof(MlDsaKeyResponse), "AKP")]
-public abstract class AuthKeyResponse : IAuthKeyResponse
+public class AuthKeyResponse : IAuthKeyResponse
 {
     public required string Kty { get; set; }
     public required string Kid { get; set; }
