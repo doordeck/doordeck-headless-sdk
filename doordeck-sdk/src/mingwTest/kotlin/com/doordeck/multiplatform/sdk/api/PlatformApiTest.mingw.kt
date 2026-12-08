@@ -11,6 +11,7 @@ import com.doordeck.multiplatform.sdk.callbackApiCall
 import com.doordeck.multiplatform.sdk.context.ContextManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager.signWithPrivateKey
+import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.model.data.AddAuthKeyData
 import com.doordeck.multiplatform.sdk.model.data.ApiEnvironment
 import com.doordeck.multiplatform.sdk.model.data.ApplicationIdData
@@ -27,6 +28,7 @@ import com.doordeck.multiplatform.sdk.model.data.EmailCallToActionData
 import com.doordeck.multiplatform.sdk.model.data.EmailPreferencesData
 import com.doordeck.multiplatform.sdk.model.data.GetLogoUploadUrlData
 import com.doordeck.multiplatform.sdk.model.data.LoginData
+import com.doordeck.multiplatform.sdk.model.data.MlDsaKeyData
 import com.doordeck.multiplatform.sdk.model.data.ResultData
 import com.doordeck.multiplatform.sdk.model.data.RsaKeyData
 import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationAppLinkData
@@ -43,6 +45,7 @@ import com.doordeck.multiplatform.sdk.model.responses.BasicApplicationUserRespon
 import com.doordeck.multiplatform.sdk.model.responses.BasicEcKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicEd25519KeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicGetLogoUploadUrlResponse
+import com.doordeck.multiplatform.sdk.model.responses.BasicMlDsaKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicRsaKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicTokenResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicUserDetailsResponse
@@ -519,6 +522,33 @@ class PlatformApiTest : CallbackTest() {
             assertEquals(ecKey.crv, actualKeyEcKey.crv)
             assertEquals(ecKey.x, actualKeyEcKey.x)
             assertEquals(ecKey.y, actualKeyEcKey.y)
+
+            // Given - shouldAddMlDsaAuthKey
+            val mlDsaKey = MlDsaKeyData(
+                kid = randomUuidString(),
+                use = "sig",
+                alg = "ML-DSA-44",
+                pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY
+            )
+
+            // When
+            callbackApiCall<ResultData<Unit>> {
+                PlatformApi.addAuthKey(
+                    data = AddAuthKeyData(applicationId, mlDsaKey).toJson(),
+                    callback = TestCallback
+                )
+            }.unwrap()
+
+            // Then
+            applicationResponse = getApplication(applicationId)
+            val actualMlDsaKey = applicationResponse.authKeys.entries.firstOrNull {
+                it.key == mlDsaKey.kid
+            }?.value as? BasicMlDsaKeyResponse
+            assertNotNull(actualMlDsaKey)
+            assertEquals(mlDsaKey.use, actualMlDsaKey.use)
+            assertEquals(mlDsaKey.kid, actualMlDsaKey.kid)
+            assertEquals(mlDsaKey.alg, actualMlDsaKey.alg)
+            assertEquals(mlDsaKey.pub, actualMlDsaKey.pub)
         }
     }
 

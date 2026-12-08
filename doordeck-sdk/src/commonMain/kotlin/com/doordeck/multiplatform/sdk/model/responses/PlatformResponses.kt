@@ -104,6 +104,25 @@ internal data class BasicEd25519KeyResponse(
 ): BasicAuthKeyResponse
 
 @Serializable
+@SerialName("AKP")
+internal data class BasicMlDsaKeyResponse(
+    override val use: String,
+    override val kid: String,
+    override val alg: String,
+    @SerialName("key_ops")
+    override val ops: List<String>? = null,
+    override val x5u: String? = null,
+    override val x5t: String? = null,
+    @SerialName("x5t#S256")
+    override val x5t256: String? = null,
+    override val x5c: List<String>? = null,
+    override val exp: Long? = null,
+    override val nbf: Long? = null,
+    override val iat: Long? = null,
+    val pub: String
+): BasicAuthKeyResponse
+
+@Serializable
 internal data class BasicEmailPreferencesResponse(
     val senderEmail: String? = null,
     val senderName: String? = null,

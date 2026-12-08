@@ -9,6 +9,8 @@ import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_USER_PASSWORD
 import com.doordeck.multiplatform.sdk.context.ContextManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager.signWithPrivateKey
+import com.doordeck.multiplatform.sdk.TestConstants
+import com.doordeck.multiplatform.sdk.model.common.MlDsaKey
 import com.doordeck.multiplatform.sdk.model.data.ApiEnvironment
 import com.doordeck.multiplatform.sdk.model.data.ApplicationJwtBody
 import com.doordeck.multiplatform.sdk.model.data.ApplicationJwtHeader
@@ -352,6 +354,26 @@ class PlatformApiTest : IntegrationTest() {
             assertEquals(ecKey.curve, actualKeyEcKey.curve)
             assertEquals(ecKey.x, actualKeyEcKey.x)
             assertEquals(ecKey.y, actualKeyEcKey.y)
+
+            // Given - shouldAddMlDsaAuthKey
+            val mlDsaKey = MlDsaKey.Builder(MlDsaKey.ML_DSA_44, Base64URL(TestConstants.TEST_ML_DSA_44_PUBLIC_KEY))
+                .keyUse(KeyUse.SIGNATURE)
+                .keyID(randomUuidString())
+                .build()
+
+            // When
+            PlatformApi.addAuthKey(applicationId, mlDsaKey)
+
+            // Then
+            application = PlatformApi.getApplication(applicationId)
+            val actualMlDsaKey = application.authKeys.entries.firstOrNull {
+                it.key == mlDsaKey.keyID
+            }?.value as? MlDsaKey
+            assertNotNull(actualMlDsaKey)
+            assertEquals(mlDsaKey.keyUse, actualMlDsaKey.keyUse)
+            assertEquals(mlDsaKey.keyID, actualMlDsaKey.keyID)
+            assertEquals(mlDsaKey.algorithm, actualMlDsaKey.algorithm)
+            assertEquals(mlDsaKey.pub, actualMlDsaKey.pub)
         }
     }
 

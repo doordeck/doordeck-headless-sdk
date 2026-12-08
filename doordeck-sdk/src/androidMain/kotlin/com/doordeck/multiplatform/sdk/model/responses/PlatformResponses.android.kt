@@ -1,6 +1,7 @@
 package com.doordeck.multiplatform.sdk.model.responses
 
 import com.doordeck.multiplatform.sdk.model.common.GrantType
+import com.doordeck.multiplatform.sdk.model.common.MlDsaKey
 import com.doordeck.multiplatform.sdk.util.isoToInstant
 import com.doordeck.multiplatform.sdk.util.toInstant
 import com.doordeck.multiplatform.sdk.util.toJson
@@ -34,7 +35,14 @@ data class ApplicationResponse(
 )
 
 @JvmSynthetic
-internal fun BasicAuthKeyResponse.toAuthKey(): JWK = JWK.parse(toJson())
+internal fun BasicAuthKeyResponse.toAuthKey(): JWK {
+    val json = toJson()
+    // nimbusds does not support ML-DSA, so we need our own parse
+    return when (this) {
+        is BasicMlDsaKeyResponse -> MlDsaKey.parse(json)
+        else -> JWK.parse(json)
+    }
+}
 
 data class EmailPreferencesResponse(
     val senderEmail: String? = null,

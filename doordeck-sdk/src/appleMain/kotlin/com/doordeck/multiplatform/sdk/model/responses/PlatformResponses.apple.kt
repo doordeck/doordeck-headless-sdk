@@ -92,6 +92,21 @@ data class Ed25519KeyResponse(
     val x: String
 ) : AuthKeyResponse
 
+data class MlDsaKeyResponse(
+    override val use: String,
+    override val kid: String,
+    override val alg: String,
+    override val ops: List<String>? = null,
+    override val x5u: String? = null,
+    override val x5t: String? = null,
+    override val x5t256: String? = null,
+    override val x5c: List<String>? = null,
+    override val exp: Long? = null,
+    override val nbf: Long? = null,
+    override val iat: Long? = null,
+    val pub: String
+) : AuthKeyResponse
+
 data class EmailPreferencesResponse(
     val senderEmail: String? = null,
     val senderName: String? = null,
@@ -211,6 +226,21 @@ internal fun BasicAuthKeyResponse.toAuthKeyResponse() = when (this) {
         iat = iat,
         crv = crv,
         x = x
+    )
+
+    is BasicMlDsaKeyResponse -> MlDsaKeyResponse(
+        use = use,
+        kid = kid,
+        alg = alg,
+        ops = ops,
+        x5u = x5u,
+        x5t = x5t,
+        x5t256 = x5t256,
+        x5c = x5c,
+        exp = exp,
+        nbf = nbf,
+        iat = iat,
+        pub = pub
     )
 }
 
