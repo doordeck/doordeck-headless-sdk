@@ -47,11 +47,11 @@ class PlatformApiAsyncTest : IntegrationTest() {
     @After
     fun cleanUp() = runBlocking {
         AccountlessApi.loginAsync(TEST_MAIN_USER_EMAIL, TEST_MAIN_USER_PASSWORD).await()
-        PlatformApi.listApplicationsAsync().await().filter { application ->
-            application.name.startsWith(TEST_MAIN_APPLICATION_NAME) &&
-                    application.owners.any { it == PLATFORM_TEST_MAIN_USER_ID }
+        PlatformApi.listApplicationsAsync().await().filter { (val name, val owners) ->
+            name.startsWith(TEST_MAIN_APPLICATION_NAME) &&
+                    owners.any { it == PLATFORM_TEST_MAIN_USER_ID }
         }.forEach { application ->
-            runCatching {
+            val _ = runCatching {
                 PlatformApi.deleteApplicationAsync(application.applicationId).await()
             }
         }
@@ -70,7 +70,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
         try {
             block(TestApplication(newApplication, applicationId, authTokens.authToken))
         } finally {
-            runCatching {
+            val _ = runCatching {
                 PlatformApi.deleteApplicationAsync(applicationId).await()
             }
         }
@@ -84,26 +84,26 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldCreateApplicationAsync() = runTest {
-        withApplication { (newApplication, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // When
             val application = PlatformApi.listApplicationsAsync().await().firstOrNull {
-                it.name.equals(newApplication.name, true)
+                it.name.equals(request.name, true)
             }
 
             // Then
             assertNotNull(application)
             assertEquals(applicationId, application.applicationId)
-            assertEquals(newApplication.name, application.name)
-            assertEquals(newApplication.companyName, application.companyName)
-            assertEquals(newApplication.mailingAddress, application.mailingAddress)
-            assertEquals(newApplication.privacyPolicy, application.privacyPolicy)
-            assertEquals(newApplication.supportContact, application.supportContact)
+            assertEquals(request.name, application.name)
+            assertEquals(request.companyName, application.companyName)
+            assertEquals(request.mailingAddress, application.mailingAddress)
+            assertEquals(request.privacyPolicy, application.privacyPolicy)
+            assertEquals(request.supportContact, application.supportContact)
         }
     }
 
     @Test
     fun shouldDeleteApplicationAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // When
             PlatformApi.deleteApplicationAsync(applicationId).await()
 
@@ -115,7 +115,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldUpdateApplicationDetailsAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldUpdateApplicationName
             val updatedApplicationName = "$TEST_MAIN_APPLICATION_NAME - ${randomUuidString()}"
 
@@ -150,7 +150,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldUpdateApplicationLinksAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldUpdateApplicationPrivacyPolicy
             val updatedApplicationPrivacyPolicy = randomUri()
 
@@ -195,7 +195,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldUpdateApplicationEmailPreferencesAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given
             val updatedApplicationEmailPreferences = PlatformOperations.EmailPreferences(
                 senderEmail = randomEmail(),
@@ -228,7 +228,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldAddAndDeleteAuthIssuerAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddAuthIssuer
             val addedApplicationAuthIssuer = randomUri()
 
@@ -255,7 +255,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldAddAndRemoveCorsDomainAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddCorsDomain
             val addedApplicationCorsDomain = randomUri()
 
@@ -282,7 +282,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldAddAuthKeysAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddEd25519AuthKey
             val ed25519KeyPair = CryptoManager.generateKeyPair()
             val ed25519Key = OctetKeyPair.Builder(Curve.Ed25519,
@@ -358,7 +358,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldGetApplicationUsersAsync() = runTest {
-        withApplication { (_, applicationId, authToken) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - an auth issuer and an Ed25519 auth key to sign the application user token with
             val addedApplicationAuthIssuer = randomUri()
             PlatformApi.addAuthIssuerAsync(applicationId, addedApplicationAuthIssuer).await()
@@ -417,7 +417,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldAddAndRemoveApplicationOwnerAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldGetApplicationOwnersDetails
             // When
             var applicationOwnerDetails = PlatformApi.getApplicationOwnersDetailsAsync(applicationId).await()
@@ -448,7 +448,7 @@ class PlatformApiAsyncTest : IntegrationTest() {
 
     @Test
     fun shouldGetLogoUploadUrlAsync() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given
             val contentType = "image/png"
 

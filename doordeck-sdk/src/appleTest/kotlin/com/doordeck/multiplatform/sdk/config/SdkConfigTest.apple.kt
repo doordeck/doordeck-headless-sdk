@@ -50,7 +50,7 @@ class SdkConfigTest {
         }
 
         // Then
-        assertEquals(exception.message, "API environment is required")
+        assertEquals("API environment is required", exception.message)
     }
 
     @Test

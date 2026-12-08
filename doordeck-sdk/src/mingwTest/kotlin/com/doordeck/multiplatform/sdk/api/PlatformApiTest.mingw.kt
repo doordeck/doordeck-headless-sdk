@@ -72,11 +72,11 @@ class PlatformApiTest : CallbackTest() {
         val applicationsResponse = callbackApiCall<ResultData<List<BasicApplicationResponse>>> {
             PlatformApi.listApplications(callback = TestCallback)
         }
-        applicationsResponse.success?.result?.filter { application ->
-            application.name.startsWith(TEST_MAIN_APPLICATION_NAME) &&
-                    application.owners.any { it == PLATFORM_TEST_MAIN_USER_ID }
+        applicationsResponse.success?.result?.filter { (val name, val owners) ->
+            name.startsWith(TEST_MAIN_APPLICATION_NAME) &&
+                    owners.any { it == PLATFORM_TEST_MAIN_USER_ID }
         }?.forEach { application ->
-            runCatching {
+            val _ = runCatching {
                 callbackApiCall<ResultData<Unit>> {
                     PlatformApi.deleteApplication(
                         data = ApplicationIdData(application.applicationId).toJson(),
@@ -113,7 +113,7 @@ class PlatformApiTest : CallbackTest() {
         try {
             block(TestApplication(newApplication, applicationId, authTokens.authToken))
         } finally {
-            runCatching {
+            val _ = runCatching {
                 callbackApiCall<ResultData<Unit>> {
                     PlatformApi.deleteApplication(
                         data = ApplicationIdData(applicationId).toJson(),
@@ -145,26 +145,26 @@ class PlatformApiTest : CallbackTest() {
 
     @Test
     fun shouldCreateApplication() = runTest {
-        withApplication { (newApplication, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // When
             val application = listApplications().first {
-                it.name.equals(newApplication.name, true)
+                it.name.equals(request.name, true)
             }
 
             // Then
             assertNotNull(application)
             assertEquals(applicationId, application.applicationId)
-            assertEquals(newApplication.name, application.name)
-            assertEquals(newApplication.companyName, application.companyName)
-            assertEquals(newApplication.mailingAddress, application.mailingAddress)
-            assertEquals(newApplication.privacyPolicy, application.privacyPolicy)
-            assertEquals(newApplication.supportContact, application.supportContact)
+            assertEquals(request.name, application.name)
+            assertEquals(request.companyName, application.companyName)
+            assertEquals(request.mailingAddress, application.mailingAddress)
+            assertEquals(request.privacyPolicy, application.privacyPolicy)
+            assertEquals(request.supportContact, application.supportContact)
         }
     }
 
     @Test
     fun shouldDeleteApplication() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // When
             callbackApiCall<ResultData<Unit>> {
                 PlatformApi.deleteApplication(
@@ -181,7 +181,7 @@ class PlatformApiTest : CallbackTest() {
 
     @Test
     fun shouldUpdateApplicationDetails() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldUpdateApplicationName
             val updatedApplicationName = "$TEST_MAIN_APPLICATION_NAME - ${randomUuidString()}"
 
@@ -228,7 +228,7 @@ class PlatformApiTest : CallbackTest() {
 
     @Test
     fun shouldUpdateApplicationLinks() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldUpdateApplicationPrivacyPolicy
             val updatedApplicationPrivacyPolicy = randomUrlString()
 
@@ -289,7 +289,7 @@ class PlatformApiTest : CallbackTest() {
 
     @Test
     fun shouldUpdateApplicationEmailPreferences() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given
             val updatedApplicationEmailPreferences = EmailPreferencesData(
                 senderEmail = randomEmail(),
@@ -354,7 +354,7 @@ class PlatformApiTest : CallbackTest() {
 
     @Test
     fun shouldAddAndDeleteAuthIssuer() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddAuthIssuer
             val addedApplicationAuthIssuer = randomUrlString()
 
@@ -391,7 +391,7 @@ class PlatformApiTest : CallbackTest() {
 
     @Test
     fun shouldAddAndRemoveCorsDomain() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddCorsDomain
             val addedApplicationCorsDomain = randomUrlString()
 
@@ -429,7 +429,7 @@ class PlatformApiTest : CallbackTest() {
     @Test
     fun shouldAddAuthKeys() = runTest {
         CryptoManager.initialize() // Initialize
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddEd25519AuthKey
             val ed25519KeyPair = CryptoManager.generateRawKeyPair()
             val ed25519Key = Ed25519KeyData(
@@ -525,7 +525,7 @@ class PlatformApiTest : CallbackTest() {
     @Test
     fun shouldGetApplicationUsers() = runTest {
         CryptoManager.initialize() // Initialize
-        withApplication { (_, applicationId, authToken) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - an auth issuer and an Ed25519 auth key to sign the application user token with
             val addedApplicationAuthIssuer = randomUrlString()
             callbackApiCall<ResultData<Unit>> {
@@ -606,7 +606,7 @@ class PlatformApiTest : CallbackTest() {
 
     @Test
     fun shouldAddAndRemoveApplicationOwner() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldGetApplicationOwnersDetails
             // When
             var applicationOwnerDetailsResponse = callbackApiCall<ResultData<List<BasicApplicationOwnerDetailsResponse>>> {
@@ -662,7 +662,7 @@ class PlatformApiTest : CallbackTest() {
 
     @Test
     fun shouldGetLogoUploadUrl() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given
             val contentType = "image/png"
 

@@ -41,11 +41,11 @@ class PlatformApiTest : IntegrationTest() {
      * harness has already set the SDK state up, rather than in `@AfterTest`.
      */
     private suspend fun deleteLeftoverApplications() {
-        PlatformApi.listApplications().filter { application ->
-            application.name.startsWith(TEST_MAIN_APPLICATION_NAME) &&
-                    application.owners.any { it == PLATFORM_TEST_MAIN_USER_ID }
+        PlatformApi.listApplications().filter { (val name, val owners) ->
+            name.startsWith(TEST_MAIN_APPLICATION_NAME) &&
+                    owners.any { it == PLATFORM_TEST_MAIN_USER_ID }
         }.forEach { application ->
-            runCatching {
+            val _ = runCatching {
                 PlatformApi.deleteApplication(application.applicationId)
             }
         }
@@ -65,7 +65,7 @@ class PlatformApiTest : IntegrationTest() {
         try {
             block(TestApplication(newApplication, applicationId, authTokens.authToken))
         } finally {
-            runCatching {
+            val _ = runCatching {
                 PlatformApi.deleteApplication(applicationId)
             }
         }
@@ -79,26 +79,26 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldCreateApplication() = runTest {
-        withApplication { (newApplication, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // When
             val application = PlatformApi.listApplications().firstOrNull {
-                it.name.equals(newApplication.name, true)
+                it.name.equals(request.name, true)
             }
 
             // Then
             assertNotNull(application)
             assertEquals(applicationId, application.applicationId)
-            assertEquals(newApplication.name, application.name)
-            assertEquals(newApplication.companyName, application.companyName)
-            assertEquals(newApplication.mailingAddress, application.mailingAddress)
-            assertEquals(newApplication.privacyPolicy, application.privacyPolicy)
-            assertEquals(newApplication.supportContact, application.supportContact)
+            assertEquals(request.name, application.name)
+            assertEquals(request.companyName, application.companyName)
+            assertEquals(request.mailingAddress, application.mailingAddress)
+            assertEquals(request.privacyPolicy, application.privacyPolicy)
+            assertEquals(request.supportContact, application.supportContact)
         }
     }
 
     @Test
     fun shouldDeleteApplication() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // When
             PlatformApi.deleteApplication(applicationId)
 
@@ -110,7 +110,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldUpdateApplicationDetails() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldUpdateApplicationName
             val updatedApplicationName = "$TEST_MAIN_APPLICATION_NAME - ${randomUuidString()}"
 
@@ -145,7 +145,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldUpdateApplicationLinks() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldUpdateApplicationPrivacyPolicy
             val updatedApplicationPrivacyPolicy = randomUri()
 
@@ -190,7 +190,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldUpdateApplicationEmailPreferences() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given
             val updatedApplicationEmailPreferences = PlatformOperations.EmailPreferences(
                 senderEmail = randomEmail(),
@@ -223,7 +223,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldAddAndDeleteAuthIssuer() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddAuthIssuer
             val addedApplicationAuthIssuer = randomUri()
 
@@ -250,7 +250,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldAddAndRemoveCorsDomain() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddCorsDomain
             val addedApplicationCorsDomain = randomUri()
 
@@ -277,7 +277,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldAddAuthKeys() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldAddEd25519AuthKey
             val ed25519KeyPair = CryptoManager.generateKeyPair()
             val ed25519Key = PlatformOperations.Ed25519Key(
@@ -357,7 +357,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldGetApplicationUsers() = runTest {
-        withApplication { (_, applicationId, authToken) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - an auth issuer and an Ed25519 auth key to sign the application user token with
             val addedApplicationAuthIssuer = randomUri()
             PlatformApi.addAuthIssuer(applicationId, addedApplicationAuthIssuer)
@@ -417,7 +417,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldAddAndRemoveApplicationOwner() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given - shouldGetApplicationOwnersDetails
             // When
             var applicationOwnerDetails = PlatformApi.getApplicationOwnersDetails(applicationId)
@@ -448,7 +448,7 @@ class PlatformApiTest : IntegrationTest() {
 
     @Test
     fun shouldGetLogoUploadUrl() = runTest {
-        withApplication { (_, applicationId, _) ->
+        withApplication { (request, applicationId, authToken) ->
             // Given
             val contentType = "image/png"
 
