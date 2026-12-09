@@ -49,7 +49,7 @@ class SdkConfigTest {
         }
 
         // Then
-        assertEquals(exception.message, "API environment is required")
+        assertEquals("API environment is required", exception.message)
     }
 
     @Test
@@ -68,7 +68,7 @@ class SdkConfigTest {
         val result = sdkConfig.toBasicSdkConfig()
 
         // Then
-        assertEquals(sdkConfig.apiEnvironment, result.apiEnvironment?.name)
+        assertEquals(sdkConfig.apiEnvironment, result.apiEnvironment.name)
         assertEquals(sdkConfig.cloudAuthToken, result.cloudAuthToken)
         assertEquals(sdkConfig.cloudRefreshToken, result.cloudRefreshToken)
         assertEquals(sdkConfig.fusionHost, result.fusionHost)

@@ -86,7 +86,7 @@ object TileUrlParser {
         val lastSegment = segments.lastOrNull { it.isNotEmpty() }
             ?: throw InvalidTileUrlException("No path segments found in: $url")
 
-        Uuid.parseHexDashOrNull(lastSegment)
+        val _ = Uuid.parseHexDashOrNull(lastSegment)
             ?: throw InvalidTileUrlException("Last path segment: $lastSegment, is not a valid tile UUID")
 
         return ParsedTileUrl(tileId = lastSegment, url = parsedUrlString)

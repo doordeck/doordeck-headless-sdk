@@ -24,6 +24,6 @@ class JsPlatformTest {
         val platform = platformType
 
         // Then
-        assertNotEquals(PlatformType.JS, platformType)
+        assertNotEquals(PlatformType.JS, platform)
     }
 }

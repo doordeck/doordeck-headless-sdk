@@ -1,10 +1,6 @@
 package com.doordeck.multiplatform.sdk.crypto
 
 import com.doordeck.multiplatform.sdk.clock.SystemClock
-import com.doordeck.multiplatform.sdk.crypto.CryptoManager.signWithPrivateKey
-import com.doordeck.multiplatform.sdk.crypto.CryptoManager.toPlatformPrivateKey
-import com.doordeck.multiplatform.sdk.crypto.CryptoManager.toPlatformPublicKey
-import com.doordeck.multiplatform.sdk.crypto.CryptoManager.verifySignature
 import com.doordeck.multiplatform.sdk.exceptions.SdkException
 import com.doordeck.multiplatform.sdk.logger.SdkLogger
 import com.doordeck.multiplatform.sdk.model.data.Crypto

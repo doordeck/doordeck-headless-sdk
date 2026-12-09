@@ -51,7 +51,7 @@ internal object DoordeckFactory {
             FusionHttpClient.initialize()
             // Add the provided values into the context
             ConfigContext.also { context ->
-                sdkConfig.apiEnvironment?.let { context.setApiEnvironment(it) }
+                context.setApiEnvironment(sdkConfig.apiEnvironment)
                 sdkConfig.fusionHost?.let { context.setFusionHost(it) }
             }
             Context.also { context ->
