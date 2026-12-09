@@ -19,7 +19,7 @@ internal object TestConstants {
         ?: ""
     val TEST_MAIN_USER_PRIVATE_KEY = getEnvironmentVariable("TEST_MAIN_USER_PRIVATE_KEY")
         ?: ""
-    const val TEST_MAIN_USER_PUBLIC_KEY = "MCowBQYDK2VwAyEALuod+vy/bPZx2BJfNILzGNEagqrlYqVUfqTYsJe4eVw="
+    const val TEST_MAIN_USER_PUBLIC_KEY = "MCowBQYDK2VwAyEA7Qpjm8lubHmSz1Q1zmxjCbj87VhvliGxJM1P8XVz51o="
     const val TEST_SUPPLEMENTARY_USER_EMAIL = "training+tests@doordeck.com"
     const val TEST_SUPPLEMENTARY_USER_ID = "22c75ac0-c7ab-11ef-b34b-75fe33822921"
     const val TEST_SUPPLEMENTARY_USER_PUBLIC_KEY =
