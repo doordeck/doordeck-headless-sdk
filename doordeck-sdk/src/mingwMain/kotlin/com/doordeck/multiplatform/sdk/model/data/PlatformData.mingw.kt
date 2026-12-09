@@ -140,6 +140,16 @@ internal data class Ed25519KeyData(
 ): AuthKeyData
 
 @Serializable
+@SerialName("ml-dsa")
+internal data class MlDsaKeyData(
+    override val kty: String = "AKP",
+    override val use: String,
+    override val kid: String,
+    override val alg: String,
+    val pub: String
+): AuthKeyData
+
+@Serializable
 internal data class AuthIssuerData(
     val applicationId: String,
     val url: String
@@ -215,5 +225,12 @@ internal fun AuthKeyData.toAuthKey() = when(this) {
         alg = alg,
         crv = crv,
         x = x
+    )
+    is MlDsaKeyData -> BasicMlDsaKey(
+        kty = kty,
+        use = use,
+        kid = kid,
+        alg = alg,
+        pub = pub
     )
 }

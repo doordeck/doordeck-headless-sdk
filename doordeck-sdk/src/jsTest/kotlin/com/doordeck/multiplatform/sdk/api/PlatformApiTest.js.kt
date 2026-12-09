@@ -11,12 +11,14 @@ import com.doordeck.multiplatform.sdk.context.ContextManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager.signWithPrivateKey
 import com.doordeck.multiplatform.sdk.isNotEmpty
+import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.model.data.ApiEnvironment
 import com.doordeck.multiplatform.sdk.model.data.ApplicationJwtBody
 import com.doordeck.multiplatform.sdk.model.data.ApplicationJwtHeader
 import com.doordeck.multiplatform.sdk.model.data.PlatformOperations
 import com.doordeck.multiplatform.sdk.model.responses.EcKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.Ed25519KeyResponse
+import com.doordeck.multiplatform.sdk.model.responses.MlDsaKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.RsaKeyResponse
 import com.doordeck.multiplatform.sdk.randomEmail
 import com.doordeck.multiplatform.sdk.randomString
@@ -355,6 +357,28 @@ class PlatformApiTest : IntegrationTest() {
             assertEquals(ecKey.crv, actualKeyEcKey.crv)
             assertEquals(ecKey.x, actualKeyEcKey.x)
             assertEquals(ecKey.y, actualKeyEcKey.y)
+
+            // Given - shouldAddMlDsaAuthKey
+            val mlDsaKey = PlatformOperations.MlDsaKey(
+                kid = randomUuidString(),
+                use = "sig",
+                alg = "ML-DSA-44",
+                pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY
+            )
+
+            // When
+            PlatformApi.addAuthKey(applicationId, mlDsaKey)
+
+            // Then
+            application = PlatformApi.getApplication(applicationId)
+            val actualMlDsaKey = application.authKeys.toMap().entries.firstOrNull {
+                it.key == mlDsaKey.kid
+            }?.value as? MlDsaKeyResponse
+            assertNotNull(actualMlDsaKey)
+            assertEquals(mlDsaKey.use, actualMlDsaKey.use)
+            assertEquals(mlDsaKey.kid, actualMlDsaKey.kid)
+            assertEquals(mlDsaKey.alg, actualMlDsaKey.alg)
+            assertEquals(mlDsaKey.pub, actualMlDsaKey.pub)
         }
     }
 

@@ -95,6 +95,37 @@ data class Ed25519KeyResponse(
 ): AuthKeyResponse
 
 @JsExport
+data class MlDsaKeyResponse(
+    override val use: String,
+    override val kid: String,
+    override val alg: String,
+    override val ops: JsArray<String>? = null,
+    override val x5u: String? = null,
+    override val x5t: String? = null,
+    override val x5t256: String? = null,
+    override val x5c: JsArray<String>? = null,
+    override val exp: Long? = null,
+    override val nbf: Long? = null,
+    override val iat: Long? = null,
+    val pub: String
+): AuthKeyResponse
+
+@JsExport
+data class UnknownKeyResponse(
+    override val use: String,
+    override val kid: String,
+    override val alg: String? = null,
+    override val ops: JsArray<String>? = null,
+    override val x5u: String? = null,
+    override val x5t: String? = null,
+    override val x5t256: String? = null,
+    override val x5c: JsArray<String>? = null,
+    override val exp: Long? = null,
+    override val nbf: Long? = null,
+    override val iat: Long? = null
+): AuthKeyResponse
+
+@JsExport
 data class EmailPreferencesResponse(
     val senderEmail: String? = null,
     val senderName: String? = null,
@@ -217,6 +248,33 @@ internal fun BasicAuthKeyResponse.toAuthKeyResponse() = when(this) {
         iat = iat,
         crv = crv,
         x = x
+    )
+    is BasicMlDsaKeyResponse -> MlDsaKeyResponse(
+        use = use,
+        kid = kid,
+        alg = alg,
+        ops = ops?.toJsArray(),
+        x5u = x5u,
+        x5t = x5t,
+        x5t256 = x5t256,
+        x5c = x5c?.toJsArray(),
+        exp = exp,
+        nbf = nbf,
+        iat = iat,
+        pub = pub
+    )
+    is BasicUnknownKeyResponse -> UnknownKeyResponse(
+        use = use,
+        kid = kid,
+        alg = alg,
+        ops = ops?.toJsArray(),
+        x5u = x5u,
+        x5t = x5t,
+        x5t256 = x5t256,
+        x5c = x5c?.toJsArray(),
+        exp = exp,
+        nbf = nbf,
+        iat = iat
     )
 }
 

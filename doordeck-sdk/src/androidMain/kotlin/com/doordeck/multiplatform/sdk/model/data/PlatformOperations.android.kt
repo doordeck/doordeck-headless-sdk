@@ -1,6 +1,7 @@
 package com.doordeck.multiplatform.sdk.model.data
 
 import com.doordeck.multiplatform.sdk.exceptions.SdkException
+import com.doordeck.multiplatform.sdk.model.common.MlDsaKey
 import com.doordeck.multiplatform.sdk.model.data.PlatformOperations.CreateApplication
 import com.nimbusds.jose.jwk.ECKey
 import com.nimbusds.jose.jwk.JWK
@@ -153,6 +154,12 @@ internal fun JWK.toBasicAuthKey(): BasicAuthKey {
             alg = algorithm.name,
             crv = curve.name,
             x = x.toString()
+        )
+        is MlDsaKey -> BasicMlDsaKey(
+            use = keyUse.value,
+            kid = keyID,
+            alg = algorithm.name,
+            pub = pub.toString()
         )
         else -> throw SdkException("Unknown key type")
     }

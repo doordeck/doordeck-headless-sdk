@@ -72,6 +72,14 @@ class Ed25519Key(AuthKey):
         self.type = "ed25519"
 
 @dataclass
+class MlDsaKey(AuthKey):
+    pub: str
+
+    def __post_init__(self):
+        self.kty = "AKP"
+        self.type = "ml-dsa"
+
+@dataclass
 class TimeRequirement:
     start: str
     end: str

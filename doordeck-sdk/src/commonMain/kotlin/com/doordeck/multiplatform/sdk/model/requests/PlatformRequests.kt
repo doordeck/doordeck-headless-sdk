@@ -4,6 +4,7 @@ import com.doordeck.multiplatform.sdk.model.data.BasicAuthKey
 import com.doordeck.multiplatform.sdk.model.data.BasicCreateApplication
 import com.doordeck.multiplatform.sdk.model.data.BasicEcKey
 import com.doordeck.multiplatform.sdk.model.data.BasicEd25519Key
+import com.doordeck.multiplatform.sdk.model.data.BasicMlDsaKey
 import com.doordeck.multiplatform.sdk.model.data.BasicRsaKey
 import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmSynthetic
@@ -154,6 +155,15 @@ internal data class AddEd25519KeyRequest(
     val x: String
 ): AddAuthKeyRequest
 
+@Serializable
+internal data class AddMlDsaKeyRequest(
+    override val kty: String,
+    override val use: String,
+    override val kid: String,
+    override val alg: String,
+    val pub: String
+): AddAuthKeyRequest
+
 @JvmSynthetic
 internal fun BasicCreateApplication.toCreateApplicationRequest(): CreateApplicationRequest = CreateApplicationRequest(
     name = name,
@@ -207,5 +217,12 @@ internal fun BasicAuthKey.toAddAuthKeyRequest(): AddAuthKeyRequest = when(this) 
         alg = alg,
         crv = crv,
         x = x
+    )
+    is BasicMlDsaKey -> AddMlDsaKeyRequest(
+        kty = kty,
+        use = use,
+        kid = kid,
+        alg = alg,
+        pub = pub
     )
 }

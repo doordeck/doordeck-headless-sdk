@@ -25,13 +25,13 @@ public class ApplicationResponse
 
 public interface IAuthKeyResponse;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "kty")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kty",
+    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
 [JsonDerivedType(typeof(RsaKeyResponse), "RSA")]
 [JsonDerivedType(typeof(EcKeyResponse), "EC")]
 [JsonDerivedType(typeof(Ed25519KeyResponse), "OKP")]
-public abstract class AuthKeyResponse : IAuthKeyResponse;
-
-public class RsaKeyResponse : AuthKeyResponse
+[JsonDerivedType(typeof(MlDsaKeyResponse), "AKP")]
+public class AuthKeyResponse : IAuthKeyResponse
 {
     public required string Kty { get; set; }
     public required string Kid { get; set; }
@@ -47,26 +47,16 @@ public class RsaKeyResponse : AuthKeyResponse
     public int? Exp { get; set; }
     public int? Nbf { get; set; }
     public int? Iat { get; set; }
+}
+
+public class RsaKeyResponse : AuthKeyResponse
+{
     public required string E { get; set; }
     public required string N { get; set; }
 }
 
 public class EcKeyResponse : AuthKeyResponse
 {
-    public required string Kty { get; set; }
-    public required string Kid { get; set; }
-    public required string Use { get; set; }
-    public string? Alg { get; set; }
-    [JsonPropertyName("key_ops")]
-    public List<string>? Ops { get; set; }
-    public string? X5U { get; set; }
-    public string? X5T { get; set; }
-    [JsonPropertyName("x5t#S256")]
-    public string? X5T256 { get; set; }
-    public List<string>? X5C { get; set; }
-    public int? Exp { get; set; }
-    public int? Nbf { get; set; }
-    public int? Iat { get; set; }
     public required string Crv { get; set; }
     public required string X { get; set; }
     public required string Y { get; set; }
@@ -74,22 +64,13 @@ public class EcKeyResponse : AuthKeyResponse
 
 public class Ed25519KeyResponse : AuthKeyResponse
 {
-    public required string Kty { get; set; }
-    public required string Kid { get; set; }
-    public required string Use { get; set; }
-    public string? Alg { get; set; }
-    [JsonPropertyName("key_ops")]
-    public List<string>? Ops { get; set; }
-    public string? X5U { get; set; }
-    public string? X5T { get; set; }
-    [JsonPropertyName("x5t#S256")]
-    public string? X5T256 { get; set; }
-    public List<string>? X5C { get; set; }
-    public int? Exp { get; set; }
-    public int? Nbf { get; set; }
-    public int? Iat { get; set; }
     public required string Crv { get; set; }
     public required string X { get; set; }
+}
+
+public class MlDsaKeyResponse : AuthKeyResponse
+{
+    public required string Pub { get; set; }
 }
 
 public class EmailPreferencesResponse

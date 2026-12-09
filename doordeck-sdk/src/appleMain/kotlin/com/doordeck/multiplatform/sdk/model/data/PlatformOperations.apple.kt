@@ -238,6 +238,39 @@ object PlatformOperations {
             }
         }
     }
+
+    data class MlDsaKey(
+        override val kty: String = "AKP",
+        override val use: String,
+        override val kid: String,
+        override val alg: String,
+        val pub: String
+    ) : AuthKey {
+        class Builder {
+            private var kty: String = "AKP"
+            private var use: String? = null
+            private var kid: String? = null
+            private var alg: String? = null
+            private var pub: String? = null
+
+            fun setKty(kty: String) = apply { this.kty = kty }
+            fun setUse(use: String) = apply { this.use = use }
+            fun setKid(kid: String) = apply { this.kid = kid }
+            fun setAlg(alg: String) = apply { this.alg = alg }
+            fun setPub(pub: String) = apply { this.pub = pub }
+
+            @Throws(Exception::class)
+            fun build(): MlDsaKey {
+                return MlDsaKey(
+                    kty = kty,
+                    use = requireNotNull(use) { "use is required" },
+                    kid = requireNotNull(kid) { "kid is required" },
+                    alg = requireNotNull(alg) { "alg is required" },
+                    pub = requireNotNull(pub) { "pub is required" }
+                )
+            }
+        }
+    }
 }
 
 internal fun CreateApplication.toBasicCreateApplication(): BasicCreateApplication {
@@ -280,6 +313,14 @@ internal fun PlatformOperations.AuthKey.toBasicAuthKey() = when (this) {
         alg = alg,
         crv = crv,
         x = x
+    )
+
+    is PlatformOperations.MlDsaKey -> BasicMlDsaKey(
+        kty = kty,
+        use = use,
+        kid = kid,
+        alg = alg,
+        pub = pub
     )
 }
 
