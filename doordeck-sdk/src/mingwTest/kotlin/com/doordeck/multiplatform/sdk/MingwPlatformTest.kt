@@ -24,6 +24,6 @@ class MingwPlatformTest {
         val platform = platformType
 
         // Then
-        assertEquals(platform, PlatformType.WINDOWS)
+        assertEquals(PlatformType.WINDOWS, platform)
     }
 }

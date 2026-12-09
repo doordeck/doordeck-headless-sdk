@@ -24,6 +24,6 @@ class AndroidPlatformTest {
         val platform = platformType
 
         // Then
-        assertEquals(platform, PlatformType.ANDROID)
+        assertEquals(PlatformType.ANDROID, platform)
     }
 }

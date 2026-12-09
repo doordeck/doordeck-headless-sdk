@@ -24,6 +24,6 @@ class JvmPlatformTest {
         val platform = platformType
 
         // Then
-        assertEquals(platform, PlatformType.JVM)
+        assertEquals(PlatformType.JVM, platform)
     }
 }
