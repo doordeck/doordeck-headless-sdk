@@ -135,11 +135,11 @@ class AppleExtensionsTest {
         }
 
         // Then
-        assertEquals(2567L, yearOf(NSCalendarIdentifierBuddhist!!).toLong())
-        assertEquals(6L, yearOf(NSCalendarIdentifierJapanese!!).toLong())
-        assertNotEquals(2024L, yearOf(NSCalendarIdentifierBuddhist!!).toLong())
+        assertEquals(2567, yearOf(NSCalendarIdentifierBuddhist!!))
+        assertEquals(6, yearOf(NSCalendarIdentifierJapanese!!))
+        assertNotEquals(2024, yearOf(NSCalendarIdentifierBuddhist!!))
 
-        assertEquals(2024L, date.toNsDateComponents().year.toLong())
+        assertEquals(2024, date.toNsDateComponents().year)
         assertEquals(date, date.toNsDateComponents().toDateString())
     }
 
