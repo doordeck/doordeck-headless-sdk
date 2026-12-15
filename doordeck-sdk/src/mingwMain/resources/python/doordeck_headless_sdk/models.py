@@ -73,9 +73,14 @@ class Ed25519Key(AuthKey):
 
 @dataclass
 class AkpKey(AuthKey):
+    # Optional on the other key types, but AKP keys (ML-DSA and other post-quantum algorithms) have no
+    # default algorithm: alg names it and is required, as the SDK rejects a key without it
+    alg: str
     pub: str
 
     def __post_init__(self):
+        if self.alg is None:
+            raise ValueError("alg is required for AKP keys")
         self.kty = "AKP"
         self.type = "akp"
 
