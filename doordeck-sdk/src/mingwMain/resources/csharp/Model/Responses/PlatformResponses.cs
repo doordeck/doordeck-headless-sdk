@@ -34,8 +34,9 @@ public interface IAuthKeyResponse;
 public class AuthKeyResponse : IAuthKeyResponse
 {
     public required string Kty { get; set; }
-    public required string Kid { get; set; }
-    public required string Use { get; set; }
+    // Optional in a JWK: a key of a type this wrapper does not model may miss them
+    public string? Kid { get; set; }
+    public string? Use { get; set; }
     public string? Alg { get; set; }
     [JsonPropertyName("key_ops")]
     public List<string>? Ops { get; set; }

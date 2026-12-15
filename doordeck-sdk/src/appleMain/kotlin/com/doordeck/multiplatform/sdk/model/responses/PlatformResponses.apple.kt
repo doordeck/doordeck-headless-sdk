@@ -1,5 +1,6 @@
 package com.doordeck.multiplatform.sdk.model.responses
 
+import com.doordeck.multiplatform.sdk.logger.SdkLogger
 import com.doordeck.multiplatform.sdk.model.common.GrantType
 import com.doordeck.multiplatform.sdk.util.isoToNsDate
 import com.doordeck.multiplatform.sdk.util.toNsDate
@@ -107,10 +108,8 @@ data class AkpKeyResponse(
     val pub: String
 ) : AuthKeyResponse
 
-/**
- * A key whose type this SDK version does not model. Only the members common to every JWK are available.
- */
 data class UnknownKeyResponse(
+    val kty: String,
     override val use: String,
     override val kid: String,
     override val alg: String? = null,
@@ -190,12 +189,12 @@ internal fun BasicApplicationResponse.toApplicationResponse(): ApplicationRespon
     appLink = appLink?.toNsUrlComponents(),
     slug = slug,
     emailPreferences = emailPreferences.toEmailPreferencesResponse(),
-    authKeys = authKeys.map { it.key to it.value.toAuthKeyResponse() }.toMap(),
+    authKeys = authKeys.mapNotNull { entry -> entry.value.toAuthKeyResponse()?.let { entry.key to it } }.toMap(),
     oauth = oauth?.toOauthResponse(),
     isDoordeckApplication = isDoordeckApplication
 )
 
-internal fun BasicAuthKeyResponse.toAuthKeyResponse() = when (this) {
+internal fun BasicAuthKeyResponse.toAuthKeyResponse(): AuthKeyResponse? = when (this) {
     is BasicRsaKeyResponse -> RsaKeyResponse(
         use = use,
         kid = kid,
@@ -264,6 +263,7 @@ internal fun BasicAuthKeyResponse.toAuthKeyResponse() = when (this) {
         )
     } else {
         UnknownKeyResponse(
+            kty = kty,
             use = use,
             kid = kid,
             alg = alg,
@@ -278,19 +278,27 @@ internal fun BasicAuthKeyResponse.toAuthKeyResponse() = when (this) {
         )
     }
 
-    is BasicUnknownKeyResponse -> UnknownKeyResponse(
-        use = use,
-        kid = kid,
-        alg = alg,
-        ops = ops,
-        x5u = x5u,
-        x5t = x5t,
-        x5t256 = x5t256,
-        x5c = x5c,
-        exp = exp,
-        nbf = nbf,
-        iat = iat
-    )
+    // The members every model here requires are optional in a JWK, so a key of an unknown type may miss them; such a
+    // key cannot be exposed and is skipped
+    is BasicUnknownKeyResponse -> if (use != null && kid != null) {
+        UnknownKeyResponse(
+            kty = kty,
+            use = use,
+            kid = kid,
+            alg = alg,
+            ops = ops,
+            x5u = x5u,
+            x5t = x5t,
+            x5t256 = x5t256,
+            x5c = x5c,
+            exp = exp,
+            nbf = nbf,
+            iat = iat
+        )
+    } else {
+        SdkLogger.w { "Skipping auth key $kid of the unsupported key type $kty without a use or a kid" }
+        null
+    }
 }
 
 internal fun BasicEmailPreferencesResponse.toEmailPreferencesResponse(): EmailPreferencesResponse =

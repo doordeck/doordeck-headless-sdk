@@ -108,11 +108,47 @@ class PlatformResponsesTest {
         assertEquals(2, application.authKeys.size)
         assertIs<BasicEcKeyResponse>(application.authKeys["my-ec-key"])
         val unknownKey = assertIs<BasicUnknownKeyResponse>(application.authKeys["my-future-key"])
+        assertEquals("FUTURE", unknownKey.kty)
         assertEquals("sig", unknownKey.use)
         assertEquals("my-future-key", unknownKey.kid)
         assertEquals("FUTURE-1", unknownKey.alg)
         assertEquals(listOf("verify"), unknownKey.ops)
         assertEquals(1735689600L, unknownKey.exp)
+    }
+
+    @Test
+    fun shouldDeserializeUnknownKeyWithoutOptionalJwkMembers() = runTest {
+        // Given - kid and use are optional in a JWK, and a key type this SDK version does not model may omit them
+        val json = applicationJson(
+            """
+            "my-bare-key": {
+              "kty": "FUTURE",
+              "material": "AQAB"
+            }
+            """
+        )
+
+        // When
+        val application = json.fromJson<BasicApplicationResponse>()
+
+        // Then
+        val unknownKey = assertIs<BasicUnknownKeyResponse>(application.authKeys["my-bare-key"])
+        assertEquals("FUTURE", unknownKey.kty)
+        assertNull(unknownKey.kid)
+        assertNull(unknownKey.use)
+    }
+
+    @Test
+    fun shouldKeepRealKeyTypeOfUnknownKeyThroughJson() = runTest {
+        // Given - an unknown key as the Windows wrappers receive it, re-encoded through the shared JSON
+        val key: BasicAuthKeyResponse = BasicUnknownKeyResponse(kty = "FUTURE", use = "sig", kid = "my-future-key", alg = "FUTURE-1")
+
+        // When
+        val json = key.toJson()
+
+        // Then
+        assertEquals("FUTURE", Json.parseToJsonElement(json).jsonObject["kty"]?.jsonPrimitive?.content)
+        assertEquals(key, json.fromJson<BasicAuthKeyResponse>())
     }
 
     @Test
@@ -157,14 +193,15 @@ class PlatformResponsesTest {
             BasicRsaKeyResponse(use = "sig", kid = "rsa", e = "AQAB", n = "AQAB"),
             BasicEcKeyResponse(use = "sig", kid = "ec", crv = "P-256", x = "AQAB", y = "AQAB"),
             BasicEd25519KeyResponse(use = "sig", kid = "okp", crv = "Ed25519", x = "AQAB"),
-            BasicAkpKeyResponse(use = "sig", kid = "akp", alg = "ML-DSA-65", pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY)
+            BasicAkpKeyResponse(use = "sig", kid = "akp", alg = "ML-DSA-65", pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY),
+            BasicUnknownKeyResponse(kty = "FUTURE", use = "sig", kid = "future")
         )
 
         // When
         val encoded = keys.map { it.toJson() }
 
         // Then - the key type is always written, and every key reads back as the same subtype
-        assertEquals(listOf("RSA", "EC", "OKP", "AKP"), encoded.map { json ->
+        assertEquals(listOf("RSA", "EC", "OKP", "AKP", "FUTURE"), encoded.map { json ->
             Json.parseToJsonElement(json).jsonObject["kty"]?.jsonPrimitive?.content
         })
         assertEquals(keys, encoded.map { it.fromJson<BasicAuthKeyResponse>() })

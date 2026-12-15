@@ -54,7 +54,7 @@ internal fun BasicAuthKeyResponse.toAuthKey(): JWK? {
             else -> MlDsaKey.parse(json)
         }
         is BasicUnknownKeyResponse -> {
-            SdkLogger.w { "Skipping auth key $kid with an unsupported key type" }
+            SdkLogger.w { "Skipping auth key $kid with an unsupported key type $kty" }
             null
         }
         else -> JWK.parse(json)

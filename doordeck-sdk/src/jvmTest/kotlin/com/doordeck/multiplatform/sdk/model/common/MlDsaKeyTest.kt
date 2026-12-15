@@ -185,7 +185,7 @@ class MlDsaKeyTest {
     @Test
     fun shouldSkipUnknownKeyTypes() {
         // Given
-        val response = BasicUnknownKeyResponse(use = "sig", kid = "future")
+        val response = BasicUnknownKeyResponse(kty = "FUTURE", use = "sig", kid = "future")
 
         // When
         val jwk = response.toAuthKey()
