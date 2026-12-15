@@ -17,7 +17,8 @@ public static class Utils
             new TimeZoneInfoJsonConverter(),
             new DateOnlyJsonConverter(),
             new X509CertificateJsonConverter(),
-            new TimeSpanJsonConverter()
+            new TimeSpanJsonConverter(),
+            new AuthKeyResponseJsonConverter()
         }
     };
 

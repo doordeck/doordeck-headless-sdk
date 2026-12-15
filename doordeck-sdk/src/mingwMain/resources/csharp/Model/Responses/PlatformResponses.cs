@@ -25,12 +25,11 @@ public class ApplicationResponse
 
 public interface IAuthKeyResponse;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "kty",
-    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
-[JsonDerivedType(typeof(RsaKeyResponse), "RSA")]
-[JsonDerivedType(typeof(EcKeyResponse), "EC")]
-[JsonDerivedType(typeof(Ed25519KeyResponse), "OKP")]
-[JsonDerivedType(typeof(AkpKeyResponse), "AKP")]
+/// <summary>
+/// An application auth key as a JWK, modelled after its Kty by AuthKeyResponseJsonConverter: RSA, EC, OKP and AKP
+/// keys are read as their derived type, a key type this wrapper does not model is read as this base type with its
+/// real Kty and the members common to every JWK.
+/// </summary>
 public class AuthKeyResponse : IAuthKeyResponse
 {
     public required string Kty { get; set; }
