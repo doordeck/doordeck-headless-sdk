@@ -102,6 +102,6 @@ public class AkpKey(string use, string kid, string alg, string pub)
     public string Kty { get; } = "AKP";
     public string Use { get; set; } = use;
     public string Kid { get; set; } = kid;
-    public string? Alg { get; set; } = alg;
+    public string Alg { get; set; } = alg;
     public string Pub { get; set; } = pub;
 }
