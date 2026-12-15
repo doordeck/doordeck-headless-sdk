@@ -3,6 +3,7 @@ package com.doordeck.multiplatform.sdk.api
 import com.doordeck.multiplatform.sdk.IntegrationTest
 import com.doordeck.multiplatform.sdk.PlatformTestConstants.PLATFORM_TEST_MAIN_USER_ID
 import com.doordeck.multiplatform.sdk.PlatformTestConstants.PLATFORM_TEST_SUPPLEMENTARY_USER_ID
+import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_APPLICATION_NAME
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_USER_EMAIL
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_USER_PASSWORD
@@ -11,14 +12,13 @@ import com.doordeck.multiplatform.sdk.context.ContextManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager.signWithPrivateKey
 import com.doordeck.multiplatform.sdk.isNotEmpty
-import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.model.data.ApiEnvironment
 import com.doordeck.multiplatform.sdk.model.data.ApplicationJwtBody
 import com.doordeck.multiplatform.sdk.model.data.ApplicationJwtHeader
 import com.doordeck.multiplatform.sdk.model.data.PlatformOperations
+import com.doordeck.multiplatform.sdk.model.responses.AkpKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.EcKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.Ed25519KeyResponse
-import com.doordeck.multiplatform.sdk.model.responses.MlDsaKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.RsaKeyResponse
 import com.doordeck.multiplatform.sdk.randomEmail
 import com.doordeck.multiplatform.sdk.randomString
@@ -359,7 +359,7 @@ class PlatformApiTest : IntegrationTest() {
             assertEquals(ecKey.y, actualKeyEcKey.y)
 
             // Given - shouldAddMlDsaAuthKey
-            val mlDsaKey = PlatformOperations.MlDsaKey(
+            val mlDsaKey = PlatformOperations.AkpKey(
                 kid = randomUuidString(),
                 use = "sig",
                 alg = "ML-DSA-44",
@@ -373,7 +373,7 @@ class PlatformApiTest : IntegrationTest() {
             application = PlatformApi.getApplication(applicationId)
             val actualMlDsaKey = application.authKeys.toMap().entries.firstOrNull {
                 it.key == mlDsaKey.kid
-            }?.value as? MlDsaKeyResponse
+            }?.value as? AkpKeyResponse
             assertNotNull(actualMlDsaKey)
             assertEquals(mlDsaKey.use, actualMlDsaKey.use)
             assertEquals(mlDsaKey.kid, actualMlDsaKey.kid)

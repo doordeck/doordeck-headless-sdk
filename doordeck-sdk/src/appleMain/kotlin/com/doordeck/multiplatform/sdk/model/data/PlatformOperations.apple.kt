@@ -239,7 +239,7 @@ object PlatformOperations {
         }
     }
 
-    data class MlDsaKey(
+    data class AkpKey(
         override val kty: String = "AKP",
         override val use: String,
         override val kid: String,
@@ -260,8 +260,8 @@ object PlatformOperations {
             fun setPub(pub: String) = apply { this.pub = pub }
 
             @Throws(Exception::class)
-            fun build(): MlDsaKey {
-                return MlDsaKey(
+            fun build(): AkpKey {
+                return AkpKey(
                     kty = kty,
                     use = requireNotNull(use) { "use is required" },
                     kid = requireNotNull(kid) { "kid is required" },
@@ -315,7 +315,7 @@ internal fun PlatformOperations.AuthKey.toBasicAuthKey() = when (this) {
         x = x
     )
 
-    is PlatformOperations.MlDsaKey -> BasicMlDsaKey(
+    is PlatformOperations.AkpKey -> BasicAkpKey(
         kty = kty,
         use = use,
         kid = kid,

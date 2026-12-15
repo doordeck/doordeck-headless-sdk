@@ -103,12 +103,18 @@ internal data class BasicEd25519KeyResponse(
     val x: String
 ): BasicAuthKeyResponse
 
+/**
+ * A key of the `AKP` (algorithm key pair) key type, which ML-DSA and other post-quantum algorithms share: [alg] names
+ * the algorithm and [pub] holds the public key. Both are mandatory for the key type, but they are optional here so that
+ * a malformed key never fails the deserialization of the whole response; the platform mappings decide what to do with
+ * a key that misses them.
+ */
 @Serializable
 @SerialName("AKP")
-internal data class BasicMlDsaKeyResponse(
+internal data class BasicAkpKeyResponse(
     override val use: String,
     override val kid: String,
-    override val alg: String,
+    override val alg: String? = null,
     @SerialName("key_ops")
     override val ops: List<String>? = null,
     override val x5u: String? = null,
@@ -119,7 +125,7 @@ internal data class BasicMlDsaKeyResponse(
     override val exp: Long? = null,
     override val nbf: Long? = null,
     override val iat: Long? = null,
-    val pub: String
+    val pub: String? = null
 ): BasicAuthKeyResponse
 
 @Serializable

@@ -61,7 +61,7 @@ internal data class BasicEd25519Key(
     val x: String
 ): BasicAuthKey
 
-internal data class BasicMlDsaKey(
+internal data class BasicAkpKey(
     override val kty: String = "AKP",
     override val use: String,
     override val kid: String,

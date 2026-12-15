@@ -1,11 +1,14 @@
 package com.doordeck.multiplatform.sdk.model.common
 
 import com.doordeck.multiplatform.sdk.TestConstants
-import com.doordeck.multiplatform.sdk.model.data.BasicMlDsaKey
+import com.doordeck.multiplatform.sdk.model.data.BasicAkpKey
 import com.doordeck.multiplatform.sdk.model.data.toBasicAuthKey
-import com.doordeck.multiplatform.sdk.model.responses.BasicMlDsaKeyResponse
+import com.doordeck.multiplatform.sdk.model.responses.BasicAkpKeyResponse
+import com.doordeck.multiplatform.sdk.model.responses.BasicApplicationResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicUnknownKeyResponse
+import com.doordeck.multiplatform.sdk.model.responses.toApplicationResponse
 import com.doordeck.multiplatform.sdk.model.responses.toAuthKey
+import com.doordeck.multiplatform.sdk.util.fromJson
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.jwk.JWK
 import com.nimbusds.jose.jwk.KeyOperation
@@ -152,7 +155,7 @@ class MlDsaKeyTest {
         val basicKey = key.toBasicAuthKey()
 
         // Then
-        val basicMlDsaKey = assertIs<BasicMlDsaKey>(basicKey)
+        val basicMlDsaKey = assertIs<BasicAkpKey>(basicKey)
         assertEquals("AKP", basicMlDsaKey.kty)
         assertEquals("sig", basicMlDsaKey.use)
         assertEquals(TestConstants.TEST_ML_DSA_44_KEY_ID, basicMlDsaKey.kid)
@@ -160,7 +163,7 @@ class MlDsaKeyTest {
         assertEquals(TestConstants.TEST_ML_DSA_44_PUBLIC_KEY, basicMlDsaKey.pub)
 
         // Given
-        val response = BasicMlDsaKeyResponse(
+        val response = BasicAkpKeyResponse(
             use = "sig",
             kid = TestConstants.TEST_ML_DSA_44_KEY_ID,
             alg = "ML-DSA-44",
@@ -189,5 +192,73 @@ class MlDsaKeyTest {
 
         // Then
         assertNull(jwk)
+    }
+
+    @Test
+    fun shouldSkipAkpKeysOfOtherAlgorithms() {
+        // Given - AKP is a key type shared by several algorithms, and MlDsaKey models the ML-DSA ones only
+        val response = BasicAkpKeyResponse(
+            use = "sig",
+            kid = "slh-dsa",
+            alg = "SLH-DSA-SHA2-128s",
+            pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY
+        )
+
+        // When
+        val jwk = response.toAuthKey()
+
+        // Then
+        assertNull(jwk)
+    }
+
+    @Test
+    fun shouldSkipAkpKeysMissingMandatoryMembers() {
+        // Given
+        val withoutAlgorithm = BasicAkpKeyResponse(use = "sig", kid = "no-alg", pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY)
+        val withoutPublicKey = BasicAkpKeyResponse(use = "sig", kid = "no-pub", alg = "ML-DSA-44")
+
+        // When / Then
+        assertNull(withoutAlgorithm.toAuthKey())
+        assertNull(withoutPublicKey.toAuthKey())
+    }
+
+    @Test
+    fun shouldLeaveOutUnsupportedAkpKeysFromApplication() {
+        // Given - an application with a supported key next to an AKP key of another algorithm
+        val json = """
+            {
+              "applicationId": "9b7c1b4e-0f9a-4c2e-9d6e-2a6c5d3e1f00",
+              "name": "Test application",
+              "emailPreferences": {
+                "primaryColour": "#000000",
+                "secondaryColour": "#FFFFFF"
+              },
+              "authKeys": {
+                "my-ed25519-key": {
+                  "kty": "OKP",
+                  "use": "sig",
+                  "kid": "my-ed25519-key",
+                  "alg": "EdDSA",
+                  "crv": "Ed25519",
+                  "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+                },
+                "${TestConstants.TEST_ML_DSA_44_KEY_ID}": $rfcKeyJson,
+                "my-slh-dsa-key": {
+                  "kty": "AKP",
+                  "use": "sig",
+                  "kid": "my-slh-dsa-key",
+                  "alg": "SLH-DSA-SHA2-128s",
+                  "pub": "AQAB"
+                }
+              }
+            }
+        """
+
+        // When
+        val application = json.fromJson<BasicApplicationResponse>().toApplicationResponse()
+
+        // Then - the application is readable, without the key that cannot be represented
+        assertEquals(setOf("my-ed25519-key", TestConstants.TEST_ML_DSA_44_KEY_ID), application.authKeys.keys)
+        assertIs<MlDsaKey>(application.authKeys[TestConstants.TEST_ML_DSA_44_KEY_ID])
     }
 }

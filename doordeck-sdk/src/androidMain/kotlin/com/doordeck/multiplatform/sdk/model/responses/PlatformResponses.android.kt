@@ -38,10 +38,21 @@ data class ApplicationResponse(
 @JvmSynthetic
 internal fun BasicAuthKeyResponse.toAuthKey(): JWK? {
     val json = toJson()
-    // nimbusds does not support ML-DSA, so we need our own parse; a key type this SDK version does not model cannot
-    // be represented as a JWK and is skipped
+    // nimbusds does not support ML-DSA, so we need our own parse. A key that cannot be represented as a JWK is skipped:
+    // one of a key type this SDK version does not model, or an AKP key of an algorithm other than the ML-DSA variants
+    // that MlDsaKey models (AKP is shared with other post-quantum algorithms) or missing the members ML-DSA requires
     return when (this) {
-        is BasicMlDsaKeyResponse -> MlDsaKey.parse(json)
+        is BasicAkpKeyResponse -> when {
+            alg == null || alg !in MlDsaKey.SUPPORTED_ALGORITHM_NAMES -> {
+                SdkLogger.w { "Skipping AKP auth key $kid with an unsupported algorithm $alg" }
+                null
+            }
+            pub == null -> {
+                SdkLogger.w { "Skipping AKP auth key $kid without a public key" }
+                null
+            }
+            else -> MlDsaKey.parse(json)
+        }
         is BasicUnknownKeyResponse -> {
             SdkLogger.w { "Skipping auth key $kid with an unsupported key type" }
             null

@@ -634,6 +634,57 @@ public final class com/doordeck/multiplatform/sdk/model/common/GrantType$Compani
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class com/doordeck/multiplatform/sdk/model/common/MlDsaKey : com/nimbusds/jose/jwk/JWK {
+	public static final field Companion Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Companion;
+	public static final field KEY_TYPE Lcom/nimbusds/jose/jwk/KeyType;
+	public static final field ML_DSA_44 Lcom/nimbusds/jose/JWSAlgorithm;
+	public static final field ML_DSA_65 Lcom/nimbusds/jose/JWSAlgorithm;
+	public static final field ML_DSA_87 Lcom/nimbusds/jose/JWSAlgorithm;
+	public static final field SUPPORTED_ALGORITHMS Ljava/util/Set;
+	public static final field SUPPORTED_ALGORITHM_NAMES Ljava/util/Set;
+	public fun <init> (Lcom/nimbusds/jose/JWSAlgorithm;Lcom/nimbusds/jose/util/Base64URL;Lcom/nimbusds/jose/jwk/KeyUse;Ljava/util/Set;Ljava/lang/String;Ljava/net/URI;Lcom/nimbusds/jose/util/Base64URL;Lcom/nimbusds/jose/util/Base64URL;Ljava/util/List;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/nimbusds/jose/jwk/KeyRevocation;Ljava/security/KeyStore;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDecodedPub ()[B
+	public final fun getPub ()Lcom/nimbusds/jose/util/Base64URL;
+	public fun getRequiredParams ()Ljava/util/LinkedHashMap;
+	public fun hashCode ()I
+	public static final fun isMlDsaAlgorithm (Lcom/nimbusds/jose/Algorithm;)Z
+	public fun isPrivate ()Z
+	public static final fun parse (Ljava/lang/String;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey;
+	public static final fun parse (Ljava/util/Map;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey;
+	public fun size ()I
+	public fun toJSONObject ()Ljava/util/Map;
+	public fun toPublicJWK ()Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey;
+	public synthetic fun toPublicJWK ()Lcom/nimbusds/jose/jwk/JWK;
+	public fun toRevokedJWK (Lcom/nimbusds/jose/jwk/KeyRevocation;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey;
+	public synthetic fun toRevokedJWK (Lcom/nimbusds/jose/jwk/KeyRevocation;)Lcom/nimbusds/jose/jwk/JWK;
+}
+
+public final class com/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder {
+	public fun <init> (Lcom/nimbusds/jose/JWSAlgorithm;Lcom/nimbusds/jose/util/Base64URL;)V
+	public fun <init> (Lcom/nimbusds/jose/JWSAlgorithm;[B)V
+	public final fun build ()Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey;
+	public final fun expirationTime (Ljava/util/Date;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun issueTime (Ljava/util/Date;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun keyID (Ljava/lang/String;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun keyIDFromThumbprint ()Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun keyOperations (Ljava/util/Set;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun keyRevocation (Lcom/nimbusds/jose/jwk/KeyRevocation;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun keyStore (Ljava/security/KeyStore;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun keyUse (Lcom/nimbusds/jose/jwk/KeyUse;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun notBeforeTime (Ljava/util/Date;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun x509CertChain (Ljava/util/List;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun x509CertSHA256Thumbprint (Lcom/nimbusds/jose/util/Base64URL;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun x509CertThumbprint (Lcom/nimbusds/jose/util/Base64URL;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+	public final fun x509CertURL (Ljava/net/URI;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey$Builder;
+}
+
+public final class com/doordeck/multiplatform/sdk/model/common/MlDsaKey$Companion {
+	public final fun isMlDsaAlgorithm (Lcom/nimbusds/jose/Algorithm;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey;
+	public final fun parse (Ljava/util/Map;)Lcom/doordeck/multiplatform/sdk/model/common/MlDsaKey;
+}
+
 public final class com/doordeck/multiplatform/sdk/model/common/ServiceStateType : java/lang/Enum {
 	public static final field Companion Lcom/doordeck/multiplatform/sdk/model/common/ServiceStateType$Companion;
 	public static final field RUNNING Lcom/doordeck/multiplatform/sdk/model/common/ServiceStateType;

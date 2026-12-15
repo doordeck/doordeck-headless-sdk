@@ -4,6 +4,7 @@ import com.doordeck.multiplatform.sdk.CallbackTest
 import com.doordeck.multiplatform.sdk.PlatformTestConstants.PLATFORM_TEST_MAIN_USER_ID
 import com.doordeck.multiplatform.sdk.PlatformTestConstants.PLATFORM_TEST_SUPPLEMENTARY_USER_ID
 import com.doordeck.multiplatform.sdk.TestCallback
+import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_APPLICATION_NAME
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_USER_EMAIL
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_USER_PASSWORD
@@ -11,8 +12,8 @@ import com.doordeck.multiplatform.sdk.callbackApiCall
 import com.doordeck.multiplatform.sdk.context.ContextManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager.signWithPrivateKey
-import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.model.data.AddAuthKeyData
+import com.doordeck.multiplatform.sdk.model.data.AkpKeyData
 import com.doordeck.multiplatform.sdk.model.data.ApiEnvironment
 import com.doordeck.multiplatform.sdk.model.data.ApplicationIdData
 import com.doordeck.multiplatform.sdk.model.data.ApplicationJwtBody
@@ -28,7 +29,6 @@ import com.doordeck.multiplatform.sdk.model.data.EmailCallToActionData
 import com.doordeck.multiplatform.sdk.model.data.EmailPreferencesData
 import com.doordeck.multiplatform.sdk.model.data.GetLogoUploadUrlData
 import com.doordeck.multiplatform.sdk.model.data.LoginData
-import com.doordeck.multiplatform.sdk.model.data.MlDsaKeyData
 import com.doordeck.multiplatform.sdk.model.data.ResultData
 import com.doordeck.multiplatform.sdk.model.data.RsaKeyData
 import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationAppLinkData
@@ -39,13 +39,13 @@ import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationMailingAddress
 import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationNameData
 import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationPrivacyPolicyData
 import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationSupportContactData
+import com.doordeck.multiplatform.sdk.model.responses.BasicAkpKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicApplicationOwnerDetailsResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicApplicationResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicApplicationUserResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicEcKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicEd25519KeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicGetLogoUploadUrlResponse
-import com.doordeck.multiplatform.sdk.model.responses.BasicMlDsaKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicRsaKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicTokenResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicUserDetailsResponse
@@ -524,7 +524,7 @@ class PlatformApiTest : CallbackTest() {
             assertEquals(ecKey.y, actualKeyEcKey.y)
 
             // Given - shouldAddMlDsaAuthKey
-            val mlDsaKey = MlDsaKeyData(
+            val mlDsaKey = AkpKeyData(
                 kid = randomUuidString(),
                 use = "sig",
                 alg = "ML-DSA-44",
@@ -543,7 +543,7 @@ class PlatformApiTest : CallbackTest() {
             applicationResponse = getApplication(applicationId)
             val actualMlDsaKey = applicationResponse.authKeys.entries.firstOrNull {
                 it.key == mlDsaKey.kid
-            }?.value as? BasicMlDsaKeyResponse
+            }?.value as? BasicAkpKeyResponse
             assertNotNull(actualMlDsaKey)
             assertEquals(mlDsaKey.use, actualMlDsaKey.use)
             assertEquals(mlDsaKey.kid, actualMlDsaKey.kid)

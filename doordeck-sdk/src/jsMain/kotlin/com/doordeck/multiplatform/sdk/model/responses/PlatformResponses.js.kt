@@ -95,7 +95,7 @@ data class Ed25519KeyResponse(
 ): AuthKeyResponse
 
 @JsExport
-data class MlDsaKeyResponse(
+data class AkpKeyResponse(
     override val use: String,
     override val kid: String,
     override val alg: String,
@@ -249,20 +249,38 @@ internal fun BasicAuthKeyResponse.toAuthKeyResponse() = when(this) {
         crv = crv,
         x = x
     )
-    is BasicMlDsaKeyResponse -> MlDsaKeyResponse(
-        use = use,
-        kid = kid,
-        alg = alg,
-        ops = ops?.toJsArray(),
-        x5u = x5u,
-        x5t = x5t,
-        x5t256 = x5t256,
-        x5c = x5c?.toJsArray(),
-        exp = exp,
-        nbf = nbf,
-        iat = iat,
-        pub = pub
-    )
+    // AKP is a key type shared by several algorithms, so the key is exposed with whatever algorithm it names. A key
+    // that misses the members the key type requires is exposed like a key of an unknown type instead
+    is BasicAkpKeyResponse -> if (alg != null && pub != null) {
+        AkpKeyResponse(
+            use = use,
+            kid = kid,
+            alg = alg,
+            ops = ops?.toJsArray(),
+            x5u = x5u,
+            x5t = x5t,
+            x5t256 = x5t256,
+            x5c = x5c?.toJsArray(),
+            exp = exp,
+            nbf = nbf,
+            iat = iat,
+            pub = pub
+        )
+    } else {
+        UnknownKeyResponse(
+            use = use,
+            kid = kid,
+            alg = alg,
+            ops = ops?.toJsArray(),
+            x5u = x5u,
+            x5t = x5t,
+            x5t256 = x5t256,
+            x5c = x5c?.toJsArray(),
+            exp = exp,
+            nbf = nbf,
+            iat = iat
+        )
+    }
     is BasicUnknownKeyResponse -> UnknownKeyResponse(
         use = use,
         kid = kid,

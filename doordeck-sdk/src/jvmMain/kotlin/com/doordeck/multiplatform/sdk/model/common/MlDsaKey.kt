@@ -198,7 +198,11 @@ class MlDsaKey(
         @JvmField
         val SUPPORTED_ALGORITHMS: Set<JWSAlgorithm> = setOf(ML_DSA_44, ML_DSA_65, ML_DSA_87)
 
-        private val SUPPORTED_ALGORITHM_NAMES = SUPPORTED_ALGORITHMS.map { it.name }.toSet()
+        /**
+         * The names of [SUPPORTED_ALGORITHMS], as they appear in the `alg` member of a key.
+         */
+        @JvmField
+        val SUPPORTED_ALGORITHM_NAMES: Set<String> = SUPPORTED_ALGORITHMS.map { it.name }.toSet()
 
         /**
          * Whether [algorithm] is one of the ML-DSA variants.

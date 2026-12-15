@@ -155,7 +155,7 @@ internal fun JWK.toBasicAuthKey(): BasicAuthKey {
             crv = curve.name,
             x = x.toString()
         )
-        is MlDsaKey -> BasicMlDsaKey(
+        is MlDsaKey -> BasicAkpKey(
             use = keyUse.value,
             kid = keyID,
             alg = algorithm.name,

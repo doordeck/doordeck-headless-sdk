@@ -30,7 +30,7 @@ public interface IAuthKeyResponse;
 [JsonDerivedType(typeof(RsaKeyResponse), "RSA")]
 [JsonDerivedType(typeof(EcKeyResponse), "EC")]
 [JsonDerivedType(typeof(Ed25519KeyResponse), "OKP")]
-[JsonDerivedType(typeof(MlDsaKeyResponse), "AKP")]
+[JsonDerivedType(typeof(AkpKeyResponse), "AKP")]
 public class AuthKeyResponse : IAuthKeyResponse
 {
     public required string Kty { get; set; }
@@ -68,9 +68,13 @@ public class Ed25519KeyResponse : AuthKeyResponse
     public required string X { get; set; }
 }
 
-public class MlDsaKeyResponse : AuthKeyResponse
+/// <summary>
+/// A key of the AKP key type, which ML-DSA and other post-quantum algorithms share: Alg names the algorithm. Pub is
+/// mandatory for the key type but optional here, so that a malformed key never fails reading the whole application.
+/// </summary>
+public class AkpKeyResponse : AuthKeyResponse
 {
-    public required string Pub { get; set; }
+    public string? Pub { get; set; }
 }
 
 public class EmailPreferencesResponse

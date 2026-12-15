@@ -53,7 +53,7 @@ public class EmailCallToAction(Uri actionTarget, string headline, string actionT
 [JsonDerivedType(typeof(RsaKey), "rsa")]
 [JsonDerivedType(typeof(EcKey), "ec")]
 [JsonDerivedType(typeof(Ed25519Key), "ed25519")]
-[JsonDerivedType(typeof(MlDsaKey), "ml-dsa")]
+[JsonDerivedType(typeof(AkpKey), "akp")]
 public interface IAuthKey
 {
     string Kid { get; }
@@ -96,7 +96,7 @@ public class Ed25519Key(string use, string kid, string crv, string x, string? al
     public string X { get; set; } = x;
 }
 
-public class MlDsaKey(string use, string kid, string alg, string pub)
+public class AkpKey(string use, string kid, string alg, string pub)
     : IAuthKey
 {
     public string Kty { get; } = "AKP";

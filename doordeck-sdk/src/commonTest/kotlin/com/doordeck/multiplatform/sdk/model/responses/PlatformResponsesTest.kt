@@ -68,7 +68,7 @@ class PlatformResponsesTest {
         assertNull(ecKey.alg)
         val ed25519Key = assertIs<BasicEd25519KeyResponse>(application.authKeys["my-ed25519-key"])
         assertEquals("Ed25519", ed25519Key.crv)
-        val mlDsaKey = assertIs<BasicMlDsaKeyResponse>(application.authKeys[TestConstants.TEST_ML_DSA_44_KEY_ID])
+        val mlDsaKey = assertIs<BasicAkpKeyResponse>(application.authKeys[TestConstants.TEST_ML_DSA_44_KEY_ID])
         assertEquals("sig", mlDsaKey.use)
         assertEquals(listOf("verify"), mlDsaKey.ops)
         assertEquals("ML-DSA-44", mlDsaKey.alg)
@@ -116,13 +116,48 @@ class PlatformResponsesTest {
     }
 
     @Test
+    fun shouldDeserializeApplicationWithOtherAkpKeys() = runTest {
+        // Given - AKP is a key type shared by several algorithms: a key of another post-quantum algorithm, and one that
+        // misses the members the key type requires
+        val json = applicationJson(
+            """
+            "my-slh-dsa-key": {
+              "kty": "AKP",
+              "use": "sig",
+              "kid": "my-slh-dsa-key",
+              "alg": "SLH-DSA-SHA2-128s",
+              "pub": "AQAB"
+            },
+            "my-bare-akp-key": {
+              "kty": "AKP",
+              "use": "sig",
+              "kid": "my-bare-akp-key"
+            }
+            """
+        )
+
+        // When
+        val application = json.fromJson<BasicApplicationResponse>()
+
+        // Then
+        assertEquals(2, application.authKeys.size)
+        val slhDsaKey = assertIs<BasicAkpKeyResponse>(application.authKeys["my-slh-dsa-key"])
+        assertEquals("SLH-DSA-SHA2-128s", slhDsaKey.alg)
+        assertEquals("AQAB", slhDsaKey.pub)
+        val bareKey = assertIs<BasicAkpKeyResponse>(application.authKeys["my-bare-akp-key"])
+        assertEquals("my-bare-akp-key", bareKey.kid)
+        assertNull(bareKey.alg)
+        assertNull(bareKey.pub)
+    }
+
+    @Test
     fun shouldSerializeKeyTypeWhenEncodingAuthKey() = runTest {
         // Given
         val keys: List<BasicAuthKeyResponse> = listOf(
             BasicRsaKeyResponse(use = "sig", kid = "rsa", e = "AQAB", n = "AQAB"),
             BasicEcKeyResponse(use = "sig", kid = "ec", crv = "P-256", x = "AQAB", y = "AQAB"),
             BasicEd25519KeyResponse(use = "sig", kid = "okp", crv = "Ed25519", x = "AQAB"),
-            BasicMlDsaKeyResponse(use = "sig", kid = "akp", alg = "ML-DSA-65", pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY)
+            BasicAkpKeyResponse(use = "sig", kid = "akp", alg = "ML-DSA-65", pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY)
         )
 
         // When
