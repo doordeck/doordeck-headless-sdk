@@ -39,12 +39,12 @@ class CreateApplication:
 class AuthKey:
     use: str
     kid: str
-    alg: typing.Optional[str]
     kty: str = field(init=False)
     type: str = field(init=False)
 
 @dataclass
 class RsaKey(AuthKey):
+    alg: typing.Optional[str]
     e: str
     n: str
 
@@ -54,6 +54,7 @@ class RsaKey(AuthKey):
 
 @dataclass
 class EcKey(AuthKey):
+    alg: typing.Optional[str]
     crv: str
     x: str
     y: str
@@ -64,6 +65,7 @@ class EcKey(AuthKey):
 
 @dataclass
 class Ed25519Key(AuthKey):
+    alg: typing.Optional[str]
     crv: str
     x: str
 
