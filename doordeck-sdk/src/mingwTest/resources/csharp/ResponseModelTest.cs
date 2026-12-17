@@ -189,6 +189,54 @@ public class ResponseModelTest
     }
 
     [Fact]
+    public void ShouldReadSiteResponses()
+    {
+        var site = Utils.FromJson<SiteResponse>($$"""
+            {
+              "id": "0e5f7a2c-3c4d-4b5e-8f6a-7b8c9d0e1f2a", "name": "Head office", "colour": "#00283C",
+              "longitude": -0.12, "latitude": 51.5, "radius": 100,
+              "created": {{TestSupport.InstantSeconds}}, "updated": "{{TestSupport.InstantSeconds + 60}}"
+            }
+            """);
+        var user = Utils.FromJson<UserForSiteResponse>("""
+            {"userId":"9b7c1b4e-0f9a-4c2e-9d6e-2a6c5d3e1f00","email":"user@doordeck.com","displayName":null,"orphan":false,"foreign":true}
+            """);
+
+        Assert.Equal("Head office", site.Name);
+        Assert.Equal("#00283C", site.Colour);
+        Assert.Equal(100, site.Radius);
+        Assert.Equal(TestSupport.Instant, site.Created);
+        Assert.Equal(TestSupport.Instant.AddMinutes(1), site.Updated);
+        Assert.Equal("user@doordeck.com", user.Email);
+        Assert.True(user.Foreign);
+    }
+
+    [Fact]
+    public void ShouldReadTileResponse()
+    {
+        var tile = Utils.FromJson<TileLocksResponse>("""
+            {"siteId":"0e5f7a2c-3c4d-4b5e-8f6a-7b8c9d0e1f2a","tileId":"9b7c1b4e-0f9a-4c2e-9d6e-2a6c5d3e1f00","deviceIds":["0e5f7a2c-3c4d-4b5e-8f6a-7b8c9d0e1f2b"]}
+            """);
+
+        Assert.Equal(Guid.Parse("9b7c1b4e-0f9a-4c2e-9d6e-2a6c5d3e1f00"), tile.TileId);
+        Assert.Equal([Guid.Parse("0e5f7a2c-3c4d-4b5e-8f6a-7b8c9d0e1f2b")], tile.DeviceIds);
+    }
+
+    [Fact]
+    public void ShouldReadHelperResponses()
+    {
+        var login = Utils.FromJson<AssistedLoginResponse>("""{"requiresVerification":true,"requiresRetry":false}""");
+        var registered = Utils.FromJson<AssistedRegisterEphemeralKeyResponse>("""{"requiresVerification":false,"requiresRetry":true}""");
+        // Server time is the one response in milliseconds
+        var serverTime = Utils.FromJson<ServerTimeResponse>($$"""{"now":{{TestSupport.InstantSeconds * 1000 + 250}}}""");
+
+        Assert.True(login.RequiresVerification);
+        Assert.False(login.RequiresRetry);
+        Assert.True(registered.RequiresRetry);
+        Assert.Equal(TestSupport.Instant.AddMilliseconds(250), serverTime.Now);
+    }
+
+    [Fact]
     public void ShouldReadKeyPairAndContextState()
     {
         var keyPair = Utils.FromJson<KeyPair>("""{"publicKey":"AQID","privateKey":"BAUG"}""");

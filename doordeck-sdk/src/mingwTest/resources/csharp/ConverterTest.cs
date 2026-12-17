@@ -83,6 +83,27 @@ public class ConverterTest
         Assert.Throws<JsonException>(() => Read<DateTime>(json));
     }
 
+    private class MillisecondsHolder
+    {
+        [System.Text.Json.Serialization.JsonConverter(typeof(Converter.DateTimeMillisecondsJsonConverter))]
+        public required DateTime Value { get; set; }
+    }
+
+    [Fact]
+    public void ShouldRoundTripDateTimeInMillisecondsWhereDeclared()
+    {
+        var millis = TestSupport.InstantSeconds * 1000 + 250;
+
+        var json = new MillisecondsHolder { Value = TestSupport.Instant.AddMilliseconds(250) }.ToJson();
+        var fromNumber = Utils.FromJson<MillisecondsHolder>($$"""{"value":{{millis}}}""").Value;
+        var fromString = Utils.FromJson<MillisecondsHolder>($$"""{"value":"{{millis}}"}""").Value;
+
+        Assert.Equal($$"""{"value":{{millis}}}""", json);
+        Assert.Equal(TestSupport.Instant.AddMilliseconds(250), fromNumber);
+        Assert.Equal(TestSupport.Instant.AddMilliseconds(250), fromString);
+        Assert.Equal(DateTimeKind.Utc, fromNumber.Kind);
+    }
+
     [Fact]
     public void ShouldRoundTripNullableDateTime()
     {
