@@ -39,12 +39,12 @@ class CreateApplication:
 class AuthKey:
     use: str
     kid: str
-    alg: typing.Optional[str]
     kty: str = field(init=False)
     type: str = field(init=False)
 
 @dataclass
 class RsaKey(AuthKey):
+    alg: typing.Optional[str]
     e: str
     n: str
 
@@ -54,6 +54,7 @@ class RsaKey(AuthKey):
 
 @dataclass
 class EcKey(AuthKey):
+    alg: typing.Optional[str]
     crv: str
     x: str
     y: str
@@ -64,12 +65,26 @@ class EcKey(AuthKey):
 
 @dataclass
 class Ed25519Key(AuthKey):
+    alg: typing.Optional[str]
     crv: str
     x: str
 
     def __post_init__(self):
         self.kty = "OKP"
         self.type = "ed25519"
+
+@dataclass
+class AkpKey(AuthKey):
+    # Optional on the other key types, but AKP keys (ML-DSA and other post-quantum algorithms) have no
+    # default algorithm: alg names it and is required, as the SDK rejects a key without it
+    alg: str
+    pub: str
+
+    def __post_init__(self):
+        if self.alg is None:
+            raise ValueError("alg is required for AKP keys")
+        self.kty = "AKP"
+        self.type = "akp"
 
 @dataclass
 class TimeRequirement:

@@ -4,6 +4,7 @@ import com.doordeck.multiplatform.sdk.CallbackTest
 import com.doordeck.multiplatform.sdk.PlatformTestConstants.PLATFORM_TEST_MAIN_USER_ID
 import com.doordeck.multiplatform.sdk.PlatformTestConstants.PLATFORM_TEST_SUPPLEMENTARY_USER_ID
 import com.doordeck.multiplatform.sdk.TestCallback
+import com.doordeck.multiplatform.sdk.TestConstants
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_APPLICATION_NAME
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_USER_EMAIL
 import com.doordeck.multiplatform.sdk.TestConstants.TEST_MAIN_USER_PASSWORD
@@ -12,6 +13,7 @@ import com.doordeck.multiplatform.sdk.context.ContextManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager
 import com.doordeck.multiplatform.sdk.crypto.CryptoManager.signWithPrivateKey
 import com.doordeck.multiplatform.sdk.model.data.AddAuthKeyData
+import com.doordeck.multiplatform.sdk.model.data.AkpKeyData
 import com.doordeck.multiplatform.sdk.model.data.ApiEnvironment
 import com.doordeck.multiplatform.sdk.model.data.ApplicationIdData
 import com.doordeck.multiplatform.sdk.model.data.ApplicationJwtBody
@@ -37,6 +39,7 @@ import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationMailingAddress
 import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationNameData
 import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationPrivacyPolicyData
 import com.doordeck.multiplatform.sdk.model.data.UpdateApplicationSupportContactData
+import com.doordeck.multiplatform.sdk.model.responses.BasicAkpKeyResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicApplicationOwnerDetailsResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicApplicationResponse
 import com.doordeck.multiplatform.sdk.model.responses.BasicApplicationUserResponse
@@ -519,6 +522,33 @@ class PlatformApiTest : CallbackTest() {
             assertEquals(ecKey.crv, actualKeyEcKey.crv)
             assertEquals(ecKey.x, actualKeyEcKey.x)
             assertEquals(ecKey.y, actualKeyEcKey.y)
+
+            // Given - shouldAddMlDsaAuthKey
+            val mlDsaKey = AkpKeyData(
+                kid = randomUuidString(),
+                use = "sig",
+                alg = "ML-DSA-44",
+                pub = TestConstants.TEST_ML_DSA_44_PUBLIC_KEY
+            )
+
+            // When
+            callbackApiCall<ResultData<Unit>> {
+                PlatformApi.addAuthKey(
+                    data = AddAuthKeyData(applicationId, mlDsaKey).toJson(),
+                    callback = TestCallback
+                )
+            }.unwrap()
+
+            // Then
+            applicationResponse = getApplication(applicationId)
+            val actualMlDsaKey = applicationResponse.authKeys.entries.firstOrNull {
+                it.key == mlDsaKey.kid
+            }?.value as? BasicAkpKeyResponse
+            assertNotNull(actualMlDsaKey)
+            assertEquals(mlDsaKey.use, actualMlDsaKey.use)
+            assertEquals(mlDsaKey.kid, actualMlDsaKey.kid)
+            assertEquals(mlDsaKey.alg, actualMlDsaKey.alg)
+            assertEquals(mlDsaKey.pub, actualMlDsaKey.pub)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.doordeck.multiplatform.sdk.model.responses
 
+import com.doordeck.multiplatform.sdk.logger.SdkLogger
 import com.doordeck.multiplatform.sdk.util.emptyJsArray
 import com.doordeck.multiplatform.sdk.util.toJsArray
 import com.doordeck.multiplatform.sdk.util.toJsMap
@@ -95,6 +96,38 @@ data class Ed25519KeyResponse(
 ): AuthKeyResponse
 
 @JsExport
+data class AkpKeyResponse(
+    override val use: String,
+    override val kid: String,
+    override val alg: String,
+    override val ops: JsArray<String>? = null,
+    override val x5u: String? = null,
+    override val x5t: String? = null,
+    override val x5t256: String? = null,
+    override val x5c: JsArray<String>? = null,
+    override val exp: Long? = null,
+    override val nbf: Long? = null,
+    override val iat: Long? = null,
+    val pub: String
+): AuthKeyResponse
+
+@JsExport
+data class UnknownKeyResponse(
+    val kty: String,
+    override val use: String,
+    override val kid: String,
+    override val alg: String? = null,
+    override val ops: JsArray<String>? = null,
+    override val x5u: String? = null,
+    override val x5t: String? = null,
+    override val x5t256: String? = null,
+    override val x5c: JsArray<String>? = null,
+    override val exp: Long? = null,
+    override val nbf: Long? = null,
+    override val iat: Long? = null
+): AuthKeyResponse
+
+@JsExport
 data class EmailPreferencesResponse(
     val senderEmail: String? = null,
     val senderName: String? = null,
@@ -166,12 +199,12 @@ internal fun BasicApplicationResponse.toApplicationResponse(): ApplicationRespon
     appLink = appLink,
     slug = slug,
     emailPreferences = emailPreferences.toEmailPreferencesResponse(),
-    authKeys = authKeys.map { it.key to it.value.toAuthKeyResponse() }.toJsMap(),
+    authKeys = authKeys.mapNotNull { entry -> entry.value.toAuthKeyResponse()?.let { entry.key to it } }.toJsMap(),
     oauth = oauth?.toOauthResponse(),
     isDoordeckApplication = isDoordeckApplication
 )
 
-internal fun BasicAuthKeyResponse.toAuthKeyResponse() = when(this) {
+internal fun BasicAuthKeyResponse.toAuthKeyResponse(): AuthKeyResponse? = when(this) {
     is BasicRsaKeyResponse -> RsaKeyResponse(
         use = use,
         kid = kid,
@@ -218,6 +251,60 @@ internal fun BasicAuthKeyResponse.toAuthKeyResponse() = when(this) {
         crv = crv,
         x = x
     )
+    // AKP is a key type shared by several algorithms, so the key is exposed with whatever algorithm it names. A key
+    // that misses the members the key type requires is exposed like a key of an unknown type instead
+    is BasicAkpKeyResponse -> if (alg != null && pub != null) {
+        AkpKeyResponse(
+            use = use,
+            kid = kid,
+            alg = alg,
+            ops = ops?.toJsArray(),
+            x5u = x5u,
+            x5t = x5t,
+            x5t256 = x5t256,
+            x5c = x5c?.toJsArray(),
+            exp = exp,
+            nbf = nbf,
+            iat = iat,
+            pub = pub
+        )
+    } else {
+        UnknownKeyResponse(
+            kty = kty,
+            use = use,
+            kid = kid,
+            alg = alg,
+            ops = ops?.toJsArray(),
+            x5u = x5u,
+            x5t = x5t,
+            x5t256 = x5t256,
+            x5c = x5c?.toJsArray(),
+            exp = exp,
+            nbf = nbf,
+            iat = iat
+        )
+    }
+    // The members every model here requires are optional in a JWK, so a key of an unknown type may miss them; such a
+    // key cannot be exposed and is skipped
+    is BasicUnknownKeyResponse -> if (use != null && kid != null) {
+        UnknownKeyResponse(
+            kty = kty,
+            use = use,
+            kid = kid,
+            alg = alg,
+            ops = ops?.toJsArray(),
+            x5u = x5u,
+            x5t = x5t,
+            x5t256 = x5t256,
+            x5c = x5c?.toJsArray(),
+            exp = exp,
+            nbf = nbf,
+            iat = iat
+        )
+    } else {
+        SdkLogger.w { "Skipping auth key $kid of the unsupported key type $kty without a use or a kid" }
+        null
+    }
 }
 
 internal fun BasicEmailPreferencesResponse.toEmailPreferencesResponse(): EmailPreferencesResponse = EmailPreferencesResponse(

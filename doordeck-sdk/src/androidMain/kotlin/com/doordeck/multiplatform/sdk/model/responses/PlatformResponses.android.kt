@@ -1,6 +1,8 @@
 package com.doordeck.multiplatform.sdk.model.responses
 
+import com.doordeck.multiplatform.sdk.logger.SdkLogger
 import com.doordeck.multiplatform.sdk.model.common.GrantType
+import com.doordeck.multiplatform.sdk.model.common.MlDsaKey
 import com.doordeck.multiplatform.sdk.util.isoToInstant
 import com.doordeck.multiplatform.sdk.util.toInstant
 import com.doordeck.multiplatform.sdk.util.toJson
@@ -34,7 +36,30 @@ data class ApplicationResponse(
 )
 
 @JvmSynthetic
-internal fun BasicAuthKeyResponse.toAuthKey(): JWK = JWK.parse(toJson())
+internal fun BasicAuthKeyResponse.toAuthKey(): JWK? {
+    val json = toJson()
+    // nimbusds does not support ML-DSA, so we need our own parse. A key that cannot be represented as a JWK is skipped:
+    // one of a key type this SDK version does not model, or an AKP key of an algorithm other than the ML-DSA variants
+    // that MlDsaKey models (AKP is shared with other post-quantum algorithms) or missing the members ML-DSA requires
+    return when (this) {
+        is BasicAkpKeyResponse -> when {
+            alg == null || alg !in MlDsaKey.SUPPORTED_ALGORITHM_NAMES -> {
+                SdkLogger.w { "Skipping AKP auth key $kid with an unsupported algorithm $alg" }
+                null
+            }
+            pub == null -> {
+                SdkLogger.w { "Skipping AKP auth key $kid without a public key" }
+                null
+            }
+            else -> MlDsaKey.parse(json)
+        }
+        is BasicUnknownKeyResponse -> {
+            SdkLogger.w { "Skipping auth key $kid with an unsupported key type $kty" }
+            null
+        }
+        else -> JWK.parse(json)
+    }
+}
 
 data class EmailPreferencesResponse(
     val senderEmail: String? = null,
@@ -104,7 +129,7 @@ internal fun BasicApplicationResponse.toApplicationResponse(): ApplicationRespon
     appLink = appLink?.toUri(),
     slug = slug,
     emailPreferences = emailPreferences.toEmailPreferencesResponse(),
-    authKeys = authKeys.map { it.key to it.value.toAuthKey() }.toMap(),
+    authKeys = authKeys.mapNotNull { entry -> entry.value.toAuthKey()?.let { entry.key to it } }.toMap(),
     oauth = oauth?.toOauthResponse(),
     isDoordeckApplication = isDoordeckApplication
 )
