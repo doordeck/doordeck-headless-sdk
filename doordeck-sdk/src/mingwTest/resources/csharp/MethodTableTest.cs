@@ -27,7 +27,7 @@ public partial class MethodTableTest
 
     private static Dictionary<string, HashSet<string>> WrapperMethodsByFile() =>
         Directory.GetFiles(WrapperDirectory, "*.cs").ToDictionary(
-            Path.GetFileNameWithoutExtension,
+            file => Path.GetFileNameWithoutExtension(file.AsSpan()).ToString(),
             file => WrapperCall().Matches(File.ReadAllText(file)).Select(match => match.Groups[1].Value).ToHashSet());
 
     private static HashSet<string> KotlinMethods() =>
