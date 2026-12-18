@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>Doordeck.Headless.Sdk</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <WrapperDir>$(MSBuildThisFileDirectory)../../../mingwMain/resources/csharp</WrapperDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="$(WrapperDir)/**/*.cs" Exclude="$(WrapperDir)/bin/**;$(WrapperDir)/obj/**" LinkBase="Wrapper" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <NativeLibraryDir Condition="'$(NativeLibraryDir)' == ''">$(MSBuildThisFileDirectory)../../../../build/bin/mingwX64/releaseShared</NativeLibraryDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="$(NativeLibraryDir)/Doordeck.Headless.Sdk.dll"
+              Condition="Exists('$(NativeLibraryDir)/Doordeck.Headless.Sdk.dll')"
+              Link="Doordeck.Headless.Sdk.dll"
+              CopyToOutputDirectory="PreserveNewest"
+              Visible="false" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+</Project>

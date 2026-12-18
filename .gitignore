@@ -35,6 +35,9 @@ bin/
 ### VS Code ###
 .vscode/
 
+### .NET ###
+obj/
+
 ### Mac OS ###
 .DS_Store### Java template
 # Compiled class file
