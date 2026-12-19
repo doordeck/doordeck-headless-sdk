@@ -11,6 +11,8 @@ import com.doordeck.multiplatform.sdk.exceptions.SdkException
 import com.doordeck.multiplatform.sdk.lifecycle.Lifecycle
 import com.doordeck.multiplatform.sdk.lifecycle.LifecycleState
 import com.doordeck.multiplatform.sdk.logger.SdkLogger
+import com.doordeck.multiplatform.sdk.storage.DefaultSecureStorage
+import com.doordeck.multiplatform.sdk.storage.SecureStorage
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
@@ -72,8 +74,18 @@ internal object DoordeckFactory {
             throw exception
         }
         Lifecycle.set(LifecycleState.STARTED)
+        SdkLogger.i { "Using ${sdkConfig.secureStorage.describe()}" }
         SdkLogger.i { "Successfully initialized" }
         DoordeckImpl
+    }
+
+    /**
+     * A short description of the storage the SDK was initialized with: the SDK's own storage reports what backs
+     * it, anything else is an implementation provided by the host.
+     */
+    private fun SecureStorage.describe(): String = when (this) {
+        is DefaultSecureStorage -> description
+        else -> "custom storage (${this::class.simpleName})"
     }
 
     /**
