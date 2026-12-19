@@ -6,9 +6,9 @@ import SdkConfig = com.doordeck.multiplatform.sdk.config.SdkConfig;
 import ApiEnvironment = com.doordeck.multiplatform.sdk.model.data.ApiEnvironment;
 import KDoordeckFactory = com.doordeck.multiplatform.sdk.KDoordeckFactory;
 
-export const doordeckSDK = KDoordeckFactory.initialize(
-  new SdkConfig.Builder().setApiEnvironment(ApiEnvironment.DEV).build()
-);
-
-bootstrapApplication(AppComponent, appConfig)
+// The SDK has to be initialized before any of its APIs are used
+KDoordeckFactory.initialize(
+  new SdkConfig.Builder().setApiEnvironment(ApiEnvironment.DEV.name).build()
+)
+  .then(() => bootstrapApplication(AppComponent, appConfig))
   .catch((err) => console.error(err));

@@ -12,7 +12,7 @@ import {
   MatExpansionPanelHeader,
   MatExpansionPanelTitle
 } from '@angular/material/expansion';
-import {com, kotlin} from '@doordeck/doordeck-headless-sdk';
+import {com} from '@doordeck/doordeck-headless-sdk';
 import {MatTab, MatTabGroup} from '@angular/material/tabs';
 import {
   MatCell,
@@ -29,16 +29,14 @@ import {
 } from '@angular/material/table';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import SiteResponse = com.doordeck.multiplatform.sdk.model.responses.SiteResponse;
-import SiteLocksResponse = com.doordeck.multiplatform.sdk.model.responses.SiteLocksResponse;
+import LockResponse = com.doordeck.multiplatform.sdk.model.responses.LockResponse;
 import UserLockResponse = com.doordeck.multiplatform.sdk.model.responses.UserLockResponse;
 import UserRole = com.doordeck.multiplatform.sdk.model.common.UserRole;
 import AuditResponse = com.doordeck.multiplatform.sdk.model.responses.AuditResponse;
-import AuditEvent = com.doordeck.multiplatform.sdk.model.common.AuditEvent;
 import {MatFormField, MatFormFieldModule, MatLabel} from '@angular/material/form-field';
 import {MatInput, MatInputModule} from '@angular/material/input';
 import {RemoveUserFromLockComponent} from '../remove-user-from-lock/remove-user-from-lock.component';
 import {MatDialog} from '@angular/material/dialog';
-import KtList = kotlin.collections.KtList;
 import {
   MatDatepickerModule,
   MatDatepickerToggle,
@@ -109,7 +107,7 @@ export class DashboardComponent implements OnInit  {
 
   displayName: string = '';
   sites : SiteResponse[] = [];
-  locksForSelectedSite: SiteLocksResponse[] = [];
+  locksForSelectedSite: LockResponse[] = [];
   usersDisplayedColumns: string[] = ['user-email', 'user-action'];
   activityDisplayedColumns: string[] = ['activity-email', 'activity-date'];
   usersForSelectedLock: MatTableDataSource<UserLockResponse> = new MatTableDataSource();
@@ -139,8 +137,8 @@ export class DashboardComponent implements OnInit  {
       this.dateForm.get('end')!.valueChanges
     ]).subscribe(([startDate, endDate]) => {
       if (startDate && endDate && startDate < endDate) {
-        api.lockOperations().getLockAuditTrail(this.selectedLockId!, Math.floor(startDate.getTime() / 1000), Math.floor((endDate.getTime() / 1000))).then((response) => {
-          this.auditForSelectedLock = new MatTableDataSource<AuditResponse>(response.asJsReadonlyArrayView().map((e) => e));
+        api.LockOperationsApi.getLockAuditTrail(this.selectedLockId!, this.toEpochSeconds(startDate), this.toEpochSeconds(endDate)).then((response) => {
+          this.auditForSelectedLock = new MatTableDataSource<AuditResponse>(response);
         });
       }
     });
@@ -148,10 +146,10 @@ export class DashboardComponent implements OnInit  {
 
   ngOnInit(): void {
     // Load the sites
-    api.sites().listSites().then(response => {
-      this.sites = response.asJsReadonlyArrayView().map((e) => e);
+    api.SitesApi.listSites().then(response => {
+      this.sites = response;
     });
-    api.account().getUserDetails().then((response) => {
+    api.AccountApi.getUserDetails().then((response) => {
       this.displayName = response.displayName ? response.displayName : response.email;
     });
   }
@@ -161,8 +159,8 @@ export class DashboardComponent implements OnInit  {
     this.selectedSiteIndex = this.selectedSiteIndex === index ? null : index;
 
     // Load the locks for the selected site
-    api.sites().getLocksForSite(siteId).then(response => {
-      this.locksForSelectedSite = response.asJsReadonlyArrayView().map((e) => e);
+    api.SitesApi.getLocksForSite(siteId).then(response => {
+      this.locksForSelectedSite = response;
     });
   }
 
@@ -171,15 +169,14 @@ export class DashboardComponent implements OnInit  {
     this.selectedLockId = this.selectedLockId === lockId ? null : lockId;
 
     // Load users for lock
-    api.lockOperations().getUsersForLock(lockId).then(response => {
-      const users = response.asJsReadonlyArrayView().map((e) => e);
-      this.usersForSelectedLock = new MatTableDataSource<UserLockResponse>(users.filter(u => u.role == UserRole.USER));
-      this.adminsForSelectedLock = new MatTableDataSource<UserLockResponse>(users.filter(u => u.role == UserRole.ADMIN));
+    api.LockOperationsApi.getUsersForLock(lockId).then(users => {
+      this.usersForSelectedLock = new MatTableDataSource<UserLockResponse>(users.filter(u => u.role == UserRole.USER.name));
+      this.adminsForSelectedLock = new MatTableDataSource<UserLockResponse>(users.filter(u => u.role == UserRole.ADMIN.name));
     });
 
     // Load lock activity
-    api.lockOperations().getLockAuditTrail(lockId, Math.floor(this.dateForm.get('start')?.value.getTime() / 1000), Math.floor((this.dateForm.get('end')?.value.getTime() / 1000))).then((response) => {
-      this.auditForSelectedLock = new MatTableDataSource<AuditResponse>(response.asJsReadonlyArrayView().map((e) => e));
+    api.LockOperationsApi.getLockAuditTrail(lockId, this.toEpochSeconds(this.dateForm.get('start')?.value), this.toEpochSeconds(this.dateForm.get('end')?.value)).then((response) => {
+      this.auditForSelectedLock = new MatTableDataSource<AuditResponse>(response);
     });
   }
 
@@ -196,7 +193,7 @@ export class DashboardComponent implements OnInit  {
         .setLockId(lockId)
         .build())
       .build()
-    await api.lockOperations().unlock(operation).then(() => {
+    await api.LockOperationsApi.unlock(operation).then(() => {
       this.openSnackBar("Successfully unlocked", "");
     });
 
@@ -205,7 +202,7 @@ export class DashboardComponent implements OnInit  {
   }
 
   async logout() {
-    await api.account().logout()
+    await api.AccountApi.logout()
     await this.router.navigate(['login']);
   }
 
@@ -215,8 +212,12 @@ export class DashboardComponent implements OnInit  {
     return date.toUTCString();
   }
 
-  getType(type: AuditEvent): string {
-    const lowerCase = type.name.toLocaleLowerCase().replace("_", " ");
+  private toEpochSeconds(date: Date): bigint {
+    return BigInt(Math.floor(date.getTime() / 1000));
+  }
+
+  getType(type: string): string {
+    const lowerCase = type.toLocaleLowerCase().replace("_", " ");
     return lowerCase.charAt(0).toUpperCase() + lowerCase.slice(1);
   }
 
@@ -235,9 +236,9 @@ export class DashboardComponent implements OnInit  {
           .setBaseOperation(new BaseOperation.Builder()
             .setLockId(lockId)
             .build())
-          .setUsers(KtList.fromJsArray([userId]))
+          .setUsers([userId])
           .build()
-        await api.lockOperations().revokeAccessToLock(operation).then(() => {
+        await api.LockOperationsApi.revokeAccessToLock(operation).then(() => {
           this.usersForSelectedLock.data = this.usersForSelectedLock.data.filter((u) => u.userId !== userId)
           this.adminsForSelectedLock.data = this.adminsForSelectedLock.data.filter((u) => u.userId !== userId)
         })
@@ -255,11 +256,11 @@ export class DashboardComponent implements OnInit  {
       if (result) {
         const { email, isAdmin } = result;
         // Get the user public key
-        await api.lockOperations().getUserPublicKey(email).then(async (result) => {
+        await api.LockOperationsApi.getUserPublicKey(email).then(async (result) => {
           // Share the lock
           const shareLock = new ShareLock.Builder()
             .setTargetUserId(result.id)
-            .setTargetUserRole(isAdmin ? UserRole.ADMIN : UserRole.USER)
+            .setTargetUserRole((isAdmin ? UserRole.ADMIN : UserRole.USER).name)
             .setTargetUserPublicKey(Utils.decodeBase64ToByteArray(result.publicKey))
             .build();
           const operation = new ShareLockOperation.Builder()
@@ -268,7 +269,7 @@ export class DashboardComponent implements OnInit  {
                 .build())
             .setShareLock(shareLock)
             .build();
-          await api.lockOperations().shareLock(operation);
+          await api.LockOperationsApi.shareLock(operation);
         });
       }
     })
@@ -282,7 +283,7 @@ export class DashboardComponent implements OnInit  {
 
     dialogRef.afterClosed().subscribe(async (result) => {
       if (result) {
-        await api.account().updateUserDetails(result).then(() => {
+        await api.AccountApi.updateUserDetails(result).then(() => {
           this.displayName = result;
           this.openSnackBar("Display name successfully changed", "");
         });
@@ -299,7 +300,7 @@ export class DashboardComponent implements OnInit  {
     dialogRef.afterClosed().subscribe(async (result) => {
       if (result) {
         const { oldPassword, newPassword } = result;
-        await api.account().changePassword(oldPassword, newPassword).then(() => {
+        await api.AccountApi.changePassword(oldPassword, newPassword).then(() => {
           this.openSnackBar("Password successfully changed", "");
         });
       }
