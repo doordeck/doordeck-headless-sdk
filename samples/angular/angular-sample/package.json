@@ -20,7 +20,7 @@
     "@angular/platform-browser": "^22.0.1",
     "@angular/platform-browser-dynamic": "^22.3.4",
     "@angular/router": "^22.3.4",
-    "@doordeck/doordeck-headless-sdk": "^0.128.0",
+    "@doordeck/doordeck-headless-sdk": "^2.16.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.9.1",
     "zone.js": "^0.15.1"

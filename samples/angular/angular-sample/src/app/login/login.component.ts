@@ -57,7 +57,7 @@ export class LoginComponent  {
 
       try {
         // Attempt to log-in
-        await api.accountless().login(username, password);
+        await api.AccountlessApi.login(username, password);
       } catch (error) {
         if (error instanceof UnauthorizedException) {
           this.openSnackBar("Failed to login", "")
@@ -65,9 +65,9 @@ export class LoginComponent  {
         return;
       }
       // Generate a new key pair
-      this.keyPair = sdk.crypto.crypto().generateKeyPair();
+      this.keyPair = sdk.crypto.CryptoManager.generateKeyPair();
       // Register the key pair
-      await api.account().registerEphemeralKeyWithSecondaryAuthentication(this.keyPair.public)
+      await api.AccountApi.registerEphemeralKeyWithSecondaryAuthentication(this.keyPair.public)
 
       // Two factor dialog
       const dialogRef = this.dialog.open(TwoFactorVerifyComponent, {
@@ -77,7 +77,7 @@ export class LoginComponent  {
         if (result) {
           try {
             // Attempt to verify the key pair
-            await api.account().verifyEphemeralKeyRegistration(result, this.keyPair!.public, this.keyPair!.private).then(async (_) => {
+            await api.AccountApi.verifyEphemeralKeyRegistration(result, this.keyPair!.public, this.keyPair!.private).then(async (_) => {
               // Redirect to the dashboard
               await this.router.navigate(['dashboard']);
             });
