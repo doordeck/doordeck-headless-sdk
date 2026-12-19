@@ -13,6 +13,7 @@
         <!-- Converters -->
         <converters:AuditEventToTextConverter x:Key="AuditEventToTextConverter" />
         <converters:DateTimeToLocalTimeConverter x:Key="DateTimeToLocalTimeConverter" />
+        <converters:ConnectedToBrushConverter x:Key="ConnectedToBrushConverter" />
     </Window.Resources>
     <DockPanel>
         <!-- Menu -->
@@ -56,8 +57,18 @@
             <!-- Lock list -->
             <ScrollViewer Grid.Column="1" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ListBox ItemsSource="{Binding Locks}" DisplayMemberPath="Name"
-                             SelectionChanged="Lock_SelectionChanged" />
+                    <ListBox ItemsSource="{Binding Locks}" SelectionChanged="Lock_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <!-- Connection indicator: green when connected, red otherwise -->
+                                    <Ellipse Width="8" Height="8" Margin="0 0 8 0" VerticalAlignment="Center"
+                                             Fill="{Binding State.Connected, Converter={StaticResource ConnectedToBrushConverter}}" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </ScrollViewer>
             </ScrollViewer>
             <!-- Lock panel -->

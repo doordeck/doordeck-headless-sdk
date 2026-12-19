@@ -2,11 +2,10 @@
 
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
-        <TargetFramework>net9.0-windows</TargetFramework>
+        <TargetFramework>net10.0-windows</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <UseWPF>true</UseWPF>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <RootNamespace>WpfSample</RootNamespace>
     </PropertyGroup>
 
@@ -19,8 +18,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Doordeck.Headless.Sdk" Version="0.218.0" />
-        <PackageReference Include="MaterialDesignThemes" Version="5.3.1-ci1141" />
+        <PackageReference Include="Doordeck.Headless.Sdk" Version="2.16.0" />
+        <PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
     </ItemGroup>
 
 </Project>
