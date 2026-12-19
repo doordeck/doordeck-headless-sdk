@@ -85,7 +85,7 @@ internal object DoordeckFactory {
      */
     private fun SecureStorage.describe(): String = when (this) {
         is DefaultSecureStorage -> description
-        else -> "custom storage (${this::class.simpleName})"
+        else -> "custom storage"
     }
 
     /**
