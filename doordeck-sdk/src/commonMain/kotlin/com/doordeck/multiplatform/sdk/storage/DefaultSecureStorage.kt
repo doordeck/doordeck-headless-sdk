@@ -28,6 +28,16 @@ internal class DefaultSecureStorage(
         migrate()
     }
 
+    /**
+     * Describes the store behind this storage, for the initialization log.
+     */
+    internal val description: String
+        get() = if (settings is MemorySettings) {
+            "in-memory storage, the session will not survive a restart"
+        } else {
+            "default storage backed by ${settings::class.simpleName}"
+        }
+
     fun setStorageVersion(version: Int) {
         storeValue(STORAGE_VERSION_KEY, version)
     }
